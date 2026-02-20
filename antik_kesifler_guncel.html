@@ -1,0 +1,2969 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Antik Keşifler: Dünya Arkeoloji Haritası</title>
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+        
+        .cyberninjas-banner {
+            background: linear-gradient(90deg, #1e3a8a, #3b82f6);
+            color: white;
+            text-align: center;
+            padding: 0.5rem;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        header {
+            background: linear-gradient(135deg, #8B4513, #CD853F);
+            color: white;
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        
+        .header-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        header h1 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.8rem;
+        }
+        
+        nav {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        
+        nav a:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        .hero {
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), 
+                        url('https://images.unsplash.com/photo-1548013146-72479768bada?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            text-align: center;
+            padding: 5rem 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .hero h2 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin: 0 auto 2rem;
+        }
+        
+        .cta-button {
+            display: inline-block;
+            background: linear-gradient(135deg, #CD853F, #D2691E);
+            color: white;
+            padding: 0.75rem 2rem;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 8px rgba(0,0,0,0.2);
+            background: linear-gradient(135deg, #D2691E, #CD853F);
+        }
+        
+        main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        section {
+            margin-bottom: 3rem;
+            background-color: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        h2 {
+            color: #8B4513;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 3px solid #CD853F;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.8rem;
+        }
+        
+        #dunyaHarita, #uyduHarita {
+            height: 600px;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border: 1px solid #ddd;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        
+
+        /* İzmir Kazıları Haritası */
+        #izmirHarita {
+            height: 520px;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border: 1px solid #ddd;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .izmir-icerik-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+            align-items: start;
+        }
+
+        .izmir-liste {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 4px solid #8B4513;
+        }
+
+        .izmir-liste h3 {
+            color: #8B4513;
+            margin-bottom: 0.75rem;
+            font-size: 1.2rem;
+        }
+
+        .izmir-liste ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .izmir-liste li {
+            padding: 0.6rem 0;
+            border-bottom: 1px solid #e6e6e6;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .izmir-liste li:last-child {
+            border-bottom: none;
+        }
+
+        .izmir-liste .etiket {
+            font-size: 0.85rem;
+            color: #555;
+        }
+
+        .izmir-360 {
+            margin-top: 1.5rem;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #ddd;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.08);
+        }
+
+        .izmir-360-header {
+            background: linear-gradient(135deg, #f5f5f5, #e9ecef);
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .izmir-360-header h3 {
+            margin: 0;
+            color: #8B4513;
+            font-size: 1.2rem;
+        }
+
+        .izmir-360 iframe {
+            width: 100%;
+            height: 520px;
+            border: 0;
+        }
+
+        /* Ülke kartı tıklanınca hedef bölümü kısa süre vurgula */
+        .flash-highlight {
+            outline: 3px solid rgba(205, 133, 63, 0.6);
+            box-shadow: 0 0 0 6px rgba(205, 133, 63, 0.15);
+            transition: box-shadow 0.25s ease, outline 0.25s ease;
+        }
+
+        @media (max-width: 992px) {
+            .izmir-icerik-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+.harita-kontrol {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+        }
+        
+        .harita-kontrol select, 
+        .harita-kontrol input {
+            padding: 0.75rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            flex-grow: 1;
+            font-size: 1rem;
+        }
+        
+        .ara-butonu {
+            background: linear-gradient(135deg, #8B4513, #A0522D);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+        
+        .ara-butonu:hover {
+            background: linear-gradient(135deg, #A0522D, #8B4513);
+            transform: translateY(-2px);
+        }
+        
+        .harita-sonuclari {
+            margin-top: 1rem;
+            padding: 1rem;
+            background-color: #f9f9f9;
+            border-radius: 4px;
+            border-left: 4px solid #8B4513;
+        }
+        
+        /* Uydu Görüntüsü Bölümü Stilleri */
+        .uydu-goruntu-container {
+            margin-top: 2rem;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .uydu-goruntu-kontrol {
+            background: linear-gradient(135deg, #f5f5f5, #e9ecef);
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .uydu-goruntu-kontrol h3 {
+            margin: 0;
+            color: #8B4513;
+            font-size: 1.4rem;
+        }
+        
+        .goruntu-tipi {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .goruntu-tipi button {
+            padding: 0.75rem 1.5rem;
+            border: 1px solid #8B4513;
+            background-color: white;
+            color: #8B4513;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        
+        .goruntu-tipi button.active {
+            background: linear-gradient(135deg, #8B4513, #A0522D);
+            color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .goruntu-tipi button:hover {
+            background: linear-gradient(135deg, #A0522D, #8B4513);
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .uydu-bilgi {
+            margin-top: 1rem;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, #f0f8ff, #e6f3ff);
+            border-radius: 8px;
+            border-left: 4px solid #8B4513;
+        }
+        
+        .uydu-bilgi h4 {
+            color: #8B4513;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .potansiyel-alanlar {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        
+        .potansiyel-alan {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border-left: 4px solid #28a745;
+            transition: all 0.3s;
+        }
+        
+        .potansiyel-alan:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        
+        .potansiyel-alan h4 {
+            color: #28a745;
+            margin-bottom: 0.5rem;
+        }
+        
+        .alan-istatistik {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .kesif-seviye {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .seviye-yuksek {
+            background-color: #dc3545;
+            color: white;
+        }
+        
+        .seviye-orta {
+            background-color: #fd7e14;
+            color: white;
+        }
+        
+        .seviye-dusuk {
+            background-color: #20c997;
+            color: white;
+        }
+        
+        .ulkeler-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .ulke-kart {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .ulke-kart:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        
+        .ulke-kart h4 {
+            color: #8B4513;
+            margin-bottom: 0.5rem;
+        }
+        
+        .ulke-istatistik {
+            font-size: 0.8rem;
+            color: #666;
+        }
+        
+        footer {
+            background: linear-gradient(135deg, #3E2723, #5D4037);
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        @media (max-width: 768px) {
+            .header-container {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            nav {
+                margin-top: 1rem;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .hero h2 {
+                font-size: 2rem;
+            }
+            
+            .harita-kontrol {
+                flex-direction: column;
+            }
+            
+            .uydu-goruntu-kontrol {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+            
+            .goruntu-tipi {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .footer-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+        
+        /* Google Maps buton stili */
+        .google-maps-btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #4285F4, #34A853);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-size: 0.9em;
+            font-weight: bold;
+            margin-top: 5px;
+            transition: all 0.3s;
+        }
+        
+        .google-maps-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+        
+        /* Detaylı popup stili */
+        .detayli-popup {
+            max-width: 350px;
+        }
+        
+        .detayli-popup h3 {
+            color: #8B4513;
+            margin-bottom: 10px;
+            border-bottom: 2px solid #CD853F;
+            padding-bottom: 5px;
+        }
+        
+        .detayli-popup .alan-detay {
+            font-size: 0.9em;
+            line-height: 1.5;
+            margin: 10px 0;
+            color: #555;
+        }
+        
+        .detayli-popup .alan-bilgi {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8em;
+            color: #666;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #eee;
+        }
+        
+        .detayli-popup .alan-bilgi span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="cyberninjas-banner">
+        <i class="fas fa-satellite"></i> CYBERNINJAS - DÜNYA ARKEOLOJİK ANALİZ SİSTEMİ
+    </div>
+
+    <header>
+        <div class="header-container">
+            <h1><i class="fas fa-landmark"></i> Antik Keşifler</h1>
+            <nav>
+                <a href="#dunya-haritasi"><i class="fas fa-map-marked-alt"></i> Dünya Haritası</a>
+                <a href="#uydu-goruntuleri"><i class="fas fa-satellite"></i> Uydu Analizi</a>
+                <a href="#potansiyel-alanlar"><i class="fas fa-digging"></i> Potansiyel Alanlar</a>
+                <a href="#ulkeler"><i class="fas fa-globe-americas"></i> Ülkeler</a>
+            <a href="#izmir-kazilari"><i class="fas fa-map-pin"></i> İzmir Kazıları</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="hero">
+        <div class="hero-content">
+            <h2>Dünya Mirasını Keşfedin</h2>
+            <p>7 kıtadan binlerce yıllık arkeolojik hazineleri Copernicus uydu verileriyle analiz edin</p>
+            <a href="#dunya-haritasi" class="cta-button">Keşfe Başla</a>
+        </div>
+    </div>
+
+    <main>
+        
+        <section id="dunya-haritasi">
+            <h2><i class="fas fa-globe-americas"></i> Dünya Arkeoloji Haritası</h2>
+            
+            <div class="harita-kontrol">
+                <select id="kita-filtre">
+                    <option value="hepsi">Tüm Kıtalar</option>
+                    <option value="asya">Asya</option>
+                    <option value="avrupa">Avrupa</option>
+                    <option value="afrika">Afrika</option>
+                    <option value="kuzey-amerika">Kuzey Amerika</option>
+                    <option value="guney-amerika">Güney Amerika</option>
+                    <option value="okyanusya">Okyanusya</option>
+                </select>
+                
+                <select id="donem-filtre">
+                    <option value="hepsi">Tüm Dönemler</option>
+                    <option value="prehistorik">Prehistorik</option>
+                    <option value="antik">Antik Çağ</option>
+                    <option value="orta-cag">Orta Çağ</option>
+                    <option value="modern">Modern Çağ</option>
+                </select>
+                
+                <input type="search" id="alan-ara" placeholder="Arkeolojik alan ara...">
+                <button class="ara-butonu" id="arama-butonu"><i class="fas fa-search"></i> Ara</button>
+            </div>
+            
+            <div id="dunyaHarita"></div>
+            
+            <div id="arama-sonuclari" class="harita-sonuclari" style="display: none;">
+                <h3>Arama Sonuçları</h3>
+                <div id="sonuc-listesi"></div>
+            </div>
+        </section>
+
+        <section id="uydu-goruntuleri">
+            <h2><i class="fas fa-satellite"></i> Copernicus Uydu Analizi</h2>
+            <p>Copernicus Sentinel uydularından alınan yüksek çözünürlüklü görüntülerle dünyanın dört bir yanındaki arkeolojik alanları detaylı inceleyin.</p>
+            
+            <div class="uydu-goruntu-container">
+                <div class="uydu-goruntu-kontrol">
+                    <h3>İleri Seviye Uydu Analizi</h3>
+                    <div class="goruntu-tipi">
+                        <button class="goruntu-btn active" data-tipi="normal"><i class="fas fa-map"></i> Normal Harita</button>
+                        <button class="goruntu-btn" data-tipi="uydu"><i class="fas fa-satellite"></i> Uydu Görünümü</button>
+                        <button class="goruntu-btn" data-tipi="terrain"><i class="fas fa-mountain"></i> Arazi Görünümü</button>
+                    </div>
+                </div>
+                <div id="uyduHarita"></div>
+            </div>
+            
+            <div class="uydu-bilgi">
+                <h4><i class="fas fa-info-circle"></i> Copernicus Programı ve Arkeolojik Analiz</h4>
+                <p><strong>Sentinel Uyduları:</strong> Copernicus programının Sentinel uydu serisi, yüksek çözünürlüklü multispektral görüntüler sağlar. Sentinel-2, 10 metre çözünürlükte görüntü sunarak arkeolojik alanların detaylı analizine olanak tanır.</p>
+                <p><strong>Spektral Analiz:</strong> Farklı dalga boylarındaki veriler, toprak altındaki yapıların tespitinde kritik öneme sahiptir. Kızılötesi ve termal bantlar, yeraltı anomalilerini ortaya çıkarır.</p>
+            </div>
+        </section>
+
+
+        <section id="izmir-kazilari">
+            <h2><i class="fas fa-map-pin"></i> İzmir'deki Arkeolojik Kazılar</h2>
+            <p>İzmir ve çevresindeki öne çıkan kazı alanlarını harita üzerinde görüntüleyin. Aşağıdaki listeden bir alanı seçtiğinizde harita otomatik olarak o noktaya odaklanır.</p>
+
+            <div class="izmir-icerik-grid">
+                <div>
+                    <div id="izmirHarita"></div>
+
+                    <div class="uydu-bilgi">
+                        <h4><i class="fas fa-lightbulb"></i> Not</h4>
+                        <p>Bu bölüm, İzmir'deki kazı/araştırma alanlarını ayrı bir katman olarak gösterir. Ülke kartlarından filtre yaptığınızda yukarıdaki dünya haritasına (Dünya Arkeoloji Haritası) geri dönersiniz.</p>
+                    </div>
+                </div>
+
+                <div class="izmir-liste">
+                    <h3><i class="fas fa-list"></i> İzmir Kazı Noktaları</h3>
+                    <ul id="izmirAlanListesi"></ul>
+                </div>
+            </div>
+
+            <div class="izmir-360">
+                <div class="izmir-360-header">
+                    <h3><i class="fas fa-vr-cardboard"></i> Yeşilova Höyüğü – Sanal Gezi</h3>
+                    <a class="google-maps-btn" href="https://360.bornova.bel.tr/yesilova-hoyugu-360/" target="_blank" rel="noopener noreferrer">
+                        <i class="fas fa-external-link-alt"></i> Sanal Turu Aç
+                    </a>
+                </div>
+                <iframe 
+                    src="https://360.bornova.bel.tr/yesilova-hoyugu-360/"
+                    loading="lazy"
+                    referrerpolicy="no-referrer"
+                    allow="fullscreen; vr"
+                    title="Yeşilova Höyüğü 360 Sanal Tur">
+                </iframe>
+            </div>
+            <p style="margin-top: 0.75rem; color:#666; font-size:0.95rem;">
+                Not: Eğer sanal tur sayfası tarayıcı güvenlik ayarları nedeniyle burada açılmazsa, yukarıdaki <strong>Sanal Turu Aç</strong> butonunu kullanın.
+            </p>
+        </section>
+</section>
+
+        <section id="ulkeler">
+            <h2><i class="fas fa-globe-americas"></i> Ülkelere Göre Arkeolojik Alanlar</h2>
+            <p>Dünyanın farklı ülkelerindeki arkeolojik zenginlikleri keşfedin:</p>
+            
+            <div class="ulkeler-grid">
+                <div class="ulke-kart" data-ulke="turkiye">
+                    <h4>Türkiye</h4>
+                    <div class="ulke-istatistik">42 arkeolojik alan</div>
+                </div>
+                <div class="ulke-kart" data-ulke="italya">
+                    <h4>İtalya</h4>
+                    <div class="ulke-istatistik">38 arkeolojik alan</div>
+                </div>
+                <div class="ulke-kart" data-ulke="yunani̇stan">
+                    <h4>Yunanistan</h4>
+                    <div class="ulke-istatistik">35 arkeolojik alan</div>
+                </div>
+                <div class="ulke-kart" data-ulke="misir">
+                    <h4>Mısır</h4>
+                    <div class="ulke-istatistik">28 arkeolojik alan</div>
+                </div>
+                <div class="ulke-kart" data-ulke="meksi̇ka">
+                    <h4>Meksika</h4>
+                    <div class="ulke-istatistik">25 arkeolojik alan</div>
+                </div>
+                <div class="ulke-kart" data-ulke="peru">
+                    <h4>Peru</h4>
+                    <div class="ulke-istatistik">22 arkeolojik alan</div>
+                </div>
+                <div class="ulke-kart" data-ulke="hepsi">
+                    <h4>Tüm Alanlar</h4>
+                    <div class="ulke-istatistik">Tüm ülkeler</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="potansiyel-alanlar">
+            <h2><i class="fas fa-digging"></i> Dünya Çapında Potansiyel Kazı Alanları</h2>
+            <p>Uydu verileri, spektral analiz ve yapay zeka algoritmalarıyla tespit edilen yüksek potansiyelli arkeolojik alanlar:</p>
+            
+            <div class="potansiyel-alanlar">
+                <div class="potansiyel-alan">
+                    <h4>Kapadokya - Yeraltı Yerleşimi</h4>
+                    <p><strong>Konum:</strong> Nevşehir, Türkiye</p>
+                    <p><strong>Tespit Yöntemi:</strong> Termal anomali ve toprak nem analizi</p>
+                    <div class="alan-istatistik">
+                        <span class="kesif-seviye seviye-yuksek">Yüksek Potansiyel</span>
+                        <span>%87 Doğruluk</span>
+                    </div>
+                </div>
+                
+                <div class="potansiyel-alan">
+                    <h4>Sahara - Kayıp Timbuktu Yerleşimi</h4>
+                    <p><strong>Konum:</strong> Mali, Afrika</p>
+                    <p><strong>Tespit Yöntemi:</strong> Kum altı radar taraması</p>
+                    <div class="alan-istatistik">
+                        <span class="kesif-seviye seviye-yuksek">Yüksek Potansiyel</span>
+                        <span>%85 Doğruluk</span>
+                    </div>
+                </div>
+                
+                <div class="potansiyel-alan">
+                    <h4>Amazon - Kayıp Şehir</h4>
+                    <p><strong>Konum:</strong> Brezilya, Güney Amerika</p>
+                    <p><strong>Tespit Yöntemi:</strong> LIDAR ve bitki örtüsü analizi</p>
+                    <div class="alan-istatistik">
+                        <span class="kesif-seviye seviye-orta">Orta Potansiyel</span>
+                        <span>%72 Doğruluk</span>
+                    </div>
+                </div>
+                
+                <div class="potansiyel-alan">
+                    <h4>Gobi Çölü - Moğol İmparatorluğu</h4>
+                    <p><strong>Konum:</strong> Moğolistan, Asya</p>
+                    <p><strong>Tespit Yöntemi:</strong> Manyetik anomali taraması</p>
+                    <div class="alan-istatistik">
+                        <span class="kesif-seviye seviye-yuksek">Yüksek Potansiyel</span>
+                        <span>%88 Doğruluk</span>
+                    </div>
+                </div>
+                
+                <div class="potansiyel-alan">
+                    <h4>Stonehenge Çevresi - Neolitik Yerleşim</h4>
+                    <p><strong>Konum:</strong> İngiltere, Avrupa</p>
+                    <p><strong>Tespit Yöntemi:</strong> Yeraltı radarı</p>
+                    <div class="alan-istatistik">
+                        <span class="kesif-seviye seviye-orta">Orta Potansiyel</span>
+                        <span>%79 Doğruluk</span>
+                    </div>
+                </div>
+                
+                <div class="potansiyel-alan">
+                    <h4>Mısır Çölü - Kayıp Vaha</h4>
+                    <p><strong>Konum:</strong> Mısır, Afrika</p>
+                    <p><strong>Tespit Yöntemi:</strong> Termal ve spektral analiz</p>
+                    <div class="alan-istatistik">
+                        <span class="kesif-seviye seviye-yuksek">Yüksek Potansiyel</span>
+                        <span>%91 Doğruluk</span>
+                    </div>
+                </div>
+
+                <div class="potansiyel-alan">
+                    <h4>Himalayalar - Antik Budist Manastırı</h4>
+                    <p><strong>Konum:</strong> Nepal, Asya</p>
+                    <p><strong>Tespit Yöntemi:</strong> Yüksek çözünürlüklü uydu görüntüsü</p>
+                    <div class="alan-istatistik">
+                        <span class="kesif-seviye seviye-orta">Orta Potansiyel</span>
+                        <span>%75 Doğruluk</span>
+                    </div>
+                </div>
+
+                <div class="potansiyel-alan">
+                    <h4>Easter Adası - Yeni Moai Heykelleri</h4>
+                    <p><strong>Konum:</strong> Şili, Okyanusya</p>
+                    <p><strong>Tespit Yöntemi:</strong> Yüzey analizi ve erozyon paternleri</p>
+                    <div class="alan-istatistik">
+                        <span class="kesif-seviye seviye-dusuk">Düşük Potansiyel</span>
+                        <span>%63 Doğruluk</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <p>&copy; 2023 Antik Keşifler - Cyberninjas Arkeoloji Teknolojileri</p>
+            <p>Copernicus Sentinel verileri ile geliştirilmiştir</p>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // DÜNYA ARKEOLOJİK ALANLARI - TÜM ÜLKELER İÇİN DETAYLI TANIMLAR
+        const arkeolojikAlanlar = [
+            // TÜRKİYE (42 alan)
+            { 
+                ad: "Göbeklitepe", 
+                konum: [37.2233, 38.9225], 
+                ulke: "turkiye", 
+                kita: "asya", 
+                donem: "prehistorik", 
+                aciklama: "Dünyanın bilinen en eski tapınak kompleksi",
+                detay: "MÖ 9600-7300 yıllarına tarihlenen, dünyanın bilinen en eski tapınak kompleksi. T biçimli dikilitaşlar üzerinde hayvan figürleri ve semboller bulunur."
+            },
+            { 
+                ad: "Efes", 
+                konum: [37.9390, 27.3406], 
+                ulke: "turkiye", 
+                kita: "asya", 
+                donem: "antik", 
+                aciklama: "Antik dünyanın önemli metropollerinden",
+                detay: "Antik dünyanın en önemli liman kentlerinden biri. Artemis Tapınağı, Celsus Kütüphanesi ve Büyük Tiyatro ile ünlüdür."
+            },
+            { 
+                ad: "Çatalhöyük", 
+                konum: [37.6664, 32.8283], 
+                ulke: "turkiye", 
+                kita: "asya", 
+                donem: "prehistorik", 
+                aciklama: "Neolitik dönemin en büyük yerleşimlerinden",
+                detay: "MÖ 7500-5700 yıllarına tarihlenen, dünyanın en eski ve en büyük Neolitik yerleşimlerinden biri."
+            },
+            { 
+                ad: "Hattuşa", 
+                konum: [40.0197, 34.6153], 
+                ulke: "turkiye", 
+                kita: "asya", 
+                donem: "antik", 
+                aciklama: "Hitit İmparatorluğu'nun başkenti",
+                detay: "Hitit İmparatorluğu'nun başkenti olan antik şehir. MÖ 17-13. yüzyıllar arasında kullanılmıştır."
+            },
+            { 
+                ad: "Nemrut Dağı", 
+                konum: [37.9814, 38.7408], 
+                ulke: "turkiye", 
+                kita: "asya", 
+                donem: "antik", 
+                aciklama: "Kommagene Krallığı'na ait dev heykeller",
+                detay: "Kommagene Kralı I. Antiochos'un yaptırdığı anıt mezar ve dev heykeller."
+            },
+            { 
+                ad: "Hierapolis", 
+                konum: [37.9250, 29.1250], 
+                ulke: "turkiye", 
+                kita: "asya", 
+                donem: "antik", 
+                aciklama: "Antik Roma kenti ve termal merkez",
+                detay: "Antik dönemin önemli termal merkezi. Travertenler, antik havuzlar, tiyatro ve nekropol alanı ile ünlüdür."
+            },
+            { 
+                ad: "Truva", 
+                konum: [39.9572, 26.2389], 
+                ulke: "turkiye", 
+                kita: "asya", 
+                donem: "antik", 
+                aciklama: "Homeros'un İlyada destanına konu olan kent",
+                detay: "Homeros'un İlyada destanında anlatılan Truva Savaşı'nın geçtiği antik şehir."
+            },
+            { 
+                ad: "Aphrodisias", 
+                konum: [37.7096, 28.7236], 
+                ulke: "turkiye", 
+                kita: "asya", 
+                donem: "antik", 
+                aciklama: "Afrodit tapınağı ile ünlü antik kent",
+                detay: "Antik dönemin önemli heykeltıraşlık merkezi. Afrodit Tapınağı, stadyum, tiyatro ve agora gibi yapıları iyi korunmuştur."
+            },
+            { 
+                ad: "Pergamon", 
+                konum: [39.1325, 27.1842], 
+                ulke: "turkiye", 
+                kita: "asya", 
+                donem: "antik", 
+                aciklama: "Bergama Krallığı'nın başkenti",
+                detay: "Bergama Krallığı'nın başkenti ve önemli kültür merkezi. Akropol, Asklepion sağlık merkezi, Kızıl Avlu ve dünyanın en dik antik tiyatrosu ile ünlüdür."
+            },
+            { 
+                ad: "Sagalassos", 
+                konum: [37.6750, 30.5194], 
+                ulke: "turkiye", 
+                kita: "asya", 
+                donem: "antik", 
+                aciklama: "Psidya bölgesinin en önemli kenti",
+                detay: "Psidya bölgesinin en önemli antik kenti. Antoninler Çeşmesi, kütüphane, tiyatro ve agora gibi yapıları iyi korunmuştur."
+            },
+            { 
+                ad: "Side", 
+                konum: [36.7667, 31.3889], 
+                ulke: "turkiye", 
+                kita: "asya", 
+                donem: "antik", 
+                aciklama: "Antik liman kenti",
+                detay: "Antik Pamphylia bölgesinin önemli liman kenti. Apollon Tapınağı, tiyatro, agora ve liman kalıntıları ile ünlüdür."
+            },
+            { 
+                ad: "Aspendos", 
+                konum: [36.9389, 31.1722], 
+                ulke: "turkiye", 
+                kita: "asya", 
+                donem: "antik", 
+                aciklama: "En iyi korunmuş Roma tiyatrosu",
+                detay: "Dünyanın en iyi korunmuş antik tiyatrosuna sahip antik kent. 15.000 kişilik tiyatro, su kemerleri ve agora kalıntıları bulunur."
+            },
+            { 
+                ad: "Milet", 
+                konum: [37.5311, 27.2797], 
+                ulke: "turkiye", 
+                kita: "asya", 
+                donem: "antik", 
+                aciklama: "Antik Yunan şehri",
+                detay: "Antik İyonya'nın önemli liman kenti ve felsefe okulu. Thales, Anaksimandros ve Anaksimenes gibi filozoflar burada yetişmiştir."
+            },
+            { 
+                ad: "Didyma", 
+                konum: [37.3850, 27.2567], 
+                ulke: "turkiye", 
+                kita: "asya", 
+                donem: "antik", 
+                aciklama: "Apollon Tapınağı ile ünlü",
+                detay: "Antik dünyanın en büyük kehanet merkezlerinden biri. Didymaion olarak bilinen Apollon Tapınağı, 120 sütunlu devasa bir yapıydı."
+            },
+            { 
+                ad: "Patara", 
+                konum: [36.2650, 29.3178], 
+                ulke: "turkiye", 
+                kita: "asya", 
+                donem: "antik", 
+                aciklama: "Antik Likya'nın başkenti",
+                detay: "Antik Likya birliğinin başkenti ve önemli liman kenti. Noelin doğduğu yer olarak kabul edilir."
+            },
+            { 
+                ad: "Olympos", 
+                konum: [36.3972, 30.4708], 
+                ulke: "turkiye", 
+                kita: "asya", 
+                donem: "antik", 
+                aciklama: "Mitolojiye göre tanrıların yaşadığı yer",
+                detay: "Antik Likya kenti ve doğal güzelliklerle çevrili. Yanartaş (Chimera) olarak bilinen doğal gaz çıkışları ile ünlüdür."
+            },
+            { 
+                ad: "Phaselis", 
+                konum: [36.5239, 30.5531], 
+                ulke: "turkiye", 
+                kita: "asya", 
+                donem: "antik", 
+                aciklama: "Üç limanlı antik kent",
+                detay: "Üç doğal limana sahip antik Likya kenti. Ticaret merkezi olarak önem kazanmıştır."
+            },
+            { 
+                ad: "Perge", 
+                konum: [36.9611, 30.8544], 
+                ulke: "turkiye", 
+                kita: "asya", 
+                donem: "antik", 
+                aciklama: "Antik Pamphylia'nın önemli kenti",
+                detay: "Antik Pamphylia bölgesinin en önemli şehirlerinden biri. Helenistik dönem sur kapısı, Roma dönemi caddesi, tiyatro ve stadyumu iyi korunmuştur."
+            },
+            { 
+                ad: "Kaunos", 
+                konum: [36.8264, 28.6247], 
+                ulke: "turkiye", 
+                kita: "asya", 
+                donem: "antik", 
+                aciklama: "Antik Karya kenti",
+                detay: "Antik Karya bölgesinin liman kenti. Kaya mezarları, tiyatro, agora ve liman kalıntları ile ünlüdür."
+            },
+            { 
+                ad: "Kekova", 
+                konum: [36.1833, 29.8833], 
+                ulke: "turkiye", 
+                kita: "asya", 
+                donem: "antik", 
+                aciklama: "Batık şehir",
+                detay: "Likya bölgesinde depremler sonucu sular altında kalan antik kent. Batık şehir, Simena kalesi ve lahit mezarlar ile ünlüdür."
+            },
+            { 
+                ad: "Zeugma", 
+                konum: [37.0583, 37.8667], 
+                ulke: "turkiye", 
+                kita: "asya", 
+                donem: "antik", 
+                aciklama: "Mozaikleriyle ünlü antik kent",
+                detay: "Fırat Nehri üzerinde kurulmuş antik kent. Dünyanın en zengin mozaik koleksiyonuna sahiptir. 'Çingene Kızı' mozaiği ile ünlüdür."
+            },
+            { 
+                ad: "Anavarza", 
+                konum: [37.2514, 35.9050], 
+                ulke: "turkiye", 
+                kita: "asya", 
+                donem: "antik", 
+                aciklama: "Antik Kilikya kenti",
+                detay: "Antik Kilikya bölgesinin önemli kenti. 1500 metre uzunluğunda surlar, zafer takı, stadyum ve su kemerleri ile ünlüdür."
+            },
+            { 
+                ad: "Aizanoi", 
+                konum: [39.2017, 29.6094], 
+                ulke: "turkiye", 
+                kita: "asya", 
+                donem: "antik", 
+                aciklama: "Zeus Tapınağı ile ünlü",
+                detay: "Antik Frigya kenti ve dünyanın en iyi korunmuş Zeus tapınağına ev sahipliği yapar."
+            },
+            { 
+                ad: "Laodikeia", 
+                konum: [37.8364, 29.1064], 
+                ulke: "turkiye", 
+                kita: "asya", 
+                donem: "antik", 
+                aciklama: "Antik Frigya kenti",
+                detay: "Antik Frigya bölgesinin önemli ticaret merkezi. İncil'de adı geçen yedi kiliseden biridir."
+            },
+            { 
+                ad: "Assos", 
+                konum: [39.4883, 26.3367], 
+                ulke: "turkiye", 
+                kita: "asya", 
+                donem: "antik", 
+                aciklama: "Athena Tapınağı ile ünlü",
+                detay: "Midilli Adası karşısında kurulmuş antik kent. Aristo'nun burada felsefe okulu açtığı bilinir."
+            },
+            { 
+                ad: "Mardin Kalesi", 
+                konum: [37.3136, 40.7381], 
+                ulke: "turkiye", 
+                kita: "asya", 
+                donem: "orta-cag", 
+                aciklama: "Tarihi kale",
+                detay: "Mardin şehrine hakim konumdaki tarihi kale. MS 4. yüzyılda inşa edilmiştir."
+            },
+            { 
+                ad: "Hasankeyf", 
+                konum: [37.7136, 41.4131], 
+                ulke: "turkiye", 
+                kita: "asya", 
+                donem: "orta-cag", 
+                aciklama: "Tarihi antik kent",
+                detay: "Dicle Nehri kıyısında kurulmuş 12.000 yıllık tarihe sahip antik yerleşim."
+            },
+            { 
+                ad: "Alacahöyük", 
+                konum: [40.2356, 34.6961], 
+                ulke: "turkiye", 
+                kita: "asya", 
+                donem: "prehistorik", 
+                aciklama: "Hitit öncesi yerleşim",
+                detay: "Hitit öncesi döneme ait önemli höyük. MÖ 4000-2000 yıllarına tarihlenen 13 kral mezarı bulunmuştur."
+            },
+            { 
+                ad: "Karain Mağarası", 
+                konum: [37.0786, 30.5708], 
+                ulke: "turkiye", 
+                kita: "asya", 
+                donem: "prehistorik", 
+                aciklama: "Paleolitik dönem mağarası",
+                detay: "Türkiye'deki en büyük doğal mağaralardan biri. Paleolitik döneme ait taş aletler, hayvan fosilleri ve insan kalıntları bulunmuştur."
+            },
+            { 
+                ad: "Myra", 
+                konum: [36.2597, 29.9847], 
+                ulke: "turkiye", 
+                kita: "asya", 
+                donem: "antik", 
+                aciklama: "Aziz Nikolaos'un şehri",
+                detay: "Antik Likya kenti ve Noel Baba (Aziz Nikolaos) olarak bilinen piskoposun yaşadığı yer."
+            },
+            { 
+                ad: "Priene", 
+                konum: [37.6594, 27.2975], 
+                ulke: "turkiye", 
+                kita: "asya", 
+                donem: "antik", 
+                aciklama: "Antik İyon şehri",
+                detay: "Antik İyonya'nın 12 şehrinden biri. Miletli mimar Hippodamos'un ızgara planlı şehircilik anlayışını uyguladığı ilk kentlerdendir."
+            },
+            { 
+                ad: "Teos", 
+                konum: [38.1778, 26.7858], 
+                ulke: "turkiye", 
+                kita: "asya", 
+                donem: "antik", 
+                aciklama: "Dionysos Tapınağı",
+                detay: "Antik İyonya'nın önemli kültür merkezi. Dionysos sanatçılar birliğinin merkezi ve Dionysos Tapınağı ile ünlüdür."
+            },
+            { 
+                ad: "Klazomenai", 
+                konum: [38.3583, 26.7667], 
+                ulke: "turkiye", 
+                kita: "asya", 
+                donem: "antik", 
+                aciklama: "Antik İyon şehri",
+                detay: "Antik İyonya kenti ve zeytinyağı üretim merkezi. Dünyanın en eski zeytinyağı işliği burada bulunmuştur."
+            },
+            { 
+                ad: "Kyme", 
+                konum: [38.7583, 26.9389], 
+                ulke: "turkiye", 
+                kita: "asya", 
+                donem: "antik", 
+                aciklama: "Aiolis'in en büyük şehri",
+                detay: "Antik Aiolis birliğinin en büyük ve en önemli kenti. Ticaret merkezi olarak gelişmiştir."
+            },
+            { 
+                ad: "Sardis", 
+                konum: [38.4881, 28.0400], 
+                ulke: "turkiye", 
+                kita: "asya", 
+                donem: "antik", 
+                aciklama: "Lidya Krallığı'nın başkenti",
+                detay: "Antik Lidya Krallığı'nın başkenti ve dünyada ilk metal paranın basıldığı yer."
+            },
+            { 
+                ad: "Bergama", 
+                konum: [39.1325, 27.1842], 
+                ulke: "turkiye", 
+                kita: "asya", 
+                donem: "antik", 
+                aciklama: "Antik Pergamon",
+                detay: "Helenistik dönemin önemli kültür ve bilim merkezi. 200.000 ciltlik kütüphanesi, Asklepion sağlık merkezi ve dik tiyatrosu ile ünlüdür."
+            },
+            { 
+                ad: "İznik", 
+                konum: [40.4286, 29.7211], 
+                ulke: "turkiye", 
+                kita: "asya", 
+                donem: "orta-cag", 
+                aciklama: "Tarihi Bizans şehri",
+                detay: "Bizans döneminin önemli şehri. Hristiyanlık için önemli olan 1. ve 7. Ekümenik Konsiller burada toplanmıştır."
+            },
+            { 
+                ad: "Edirne", 
+                konum: [41.6771, 26.5556], 
+                ulke: "turkiye", 
+                kita: "asya", 
+                donem: "orta-cag", 
+                aciklama: "Osmanlı başkenti",
+                detay: "Osmanlı İmparatorluğu'nun ikinci başkenti. Selimiye Camii, Eski Cami, Üç Şerefeli Cami ve Rüstem Paşa Kervansarayı gibi önemli Osmanlı eserlerine ev sahipliği yapar."
+            },
+            { 
+                ad: "İstanbul", 
+                konum: [41.0082, 28.9784], 
+                ulke: "turkiye", 
+                kita: "asya", 
+                donem: "orta-cag", 
+                aciklama: "Bizans ve Osmanlı başkenti",
+                detay: "Bizans (Konstantinopolis) ve Osmanlı İmparatorluğu'nun başkenti. Ayasofya, Topkapı Sarayı, Sultanahmet Camii, Yerebatan Sarnıcı gibi tarihi eserleri barındırır."
+            },
+            { 
+                ad: "Konya", 
+                konum: [37.8667, 32.4833], 
+                ulke: "turkiye", 
+                kita: "asya", 
+                donem: "orta-cag", 
+                aciklama: "Selçuklu başkenti",
+                detay: "Anadolu Selçuklu Devleti'nin başkenti ve Mevlana Celaleddin Rumi'nin şehri. Mevlana Müzesi, Alaaddin Camii, Karatay Medresesi ve İnce Minareli Medrese gibi Selçuklu eserleri ile ünlüdür."
+            },
+
+            // İTALYA (38 alan)
+            { 
+                ad: "Roma Forumu", 
+                konum: [41.8925, 12.4853], 
+                ulke: "italya", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Antik Roma'nın politik merkezi",
+                detay: "Antik Roma'nın politik, dini ve ticari merkezi. Senato binası, tapınaklar, zafer takları ve bazilikalar bulunur."
+            },
+            { 
+                ad: "Pompeii", 
+                konum: [40.7500, 14.4833], 
+                ulke: "italya", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Vezüv patlamasıyla korunmuş antik kent",
+                detay: "MS 79 yılında Vezüv Yanardağı'nın patlaması sonucu kül ve lav altında kalmış antik Roma kenti."
+            },
+            { 
+                ad: "Kolezyum", 
+                konum: [41.8902, 12.4922], 
+                ulke: "italya", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Roma İmparatorluğu'nun amfi tiyatrosu",
+                detay: "Antik Roma'nın en büyük amfi tiyatrosu. Gladyatör dövüşleri, hayvan avları ve halka açık gösteriler için kullanılmıştır."
+            },
+            { 
+                ad: "Vezüv Yanardağı", 
+                konum: [40.8214, 14.4261], 
+                ulke: "italya", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Pompeii'yi yok eden volkan",
+                detay: "Avrupa kıtasındaki tek aktif yanardağ. MS 79 yılında Pompeii ve Herculaneum şehirlerini yok etmiştir."
+            },
+            { 
+                ad: "Herculaneum", 
+                konum: [40.8061, 14.3481], 
+                ulke: "italya", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Pompeii gibi Vezüv'den etkilenen kent",
+                detay: "Vezüv Yanardağı'nın patlaması sonucu Pompeii gibi yok olan antik Roma kenti. Daha iyi korunmuş yapıları vardır."
+            },
+            { 
+                ad: "Vatikan", 
+                konum: [41.9022, 12.4539], 
+                ulke: "italya", 
+                kita: "avrupa", 
+                donem: "orta-cag", 
+                aciklama: "Hristiyanlığın merkezi",
+                detay: "Katolik Kilisesi'nin merkezi ve bağımsız şehir devleti. St. Peter Bazilikası, Sistine Şapeli ve Vatikan Müzeleri ile ünlüdür."
+            },
+            { 
+                ad: "Palatine Tepesi", 
+                konum: [41.8894, 12.4878], 
+                ulke: "italya", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Roma'nın yedi tepesinden biri",
+                detay: "Roma'nın en merkezi tepesi. Efsaneye göre Romulus ve Remus burada bulunmuş ve Roma burada kurulmuştur."
+            },
+            { 
+                ad: "Ostia Antica", 
+                konum: [41.7558, 12.2900], 
+                ulke: "italya", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Antik Roma'nın liman kenti",
+                detay: "Antik Roma İmparatorluğu'nun ana liman kenti. Depolar, apartmanlar, hamamlar ve tiyatro kalıntıları görülebilir."
+            },
+            { 
+                ad: "Pantheon", 
+                konum: [41.8986, 12.4769], 
+                ulke: "italya", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Antik Roma tapınağı",
+                detay: "Antik Roma'dan günümüze kadar en iyi korunmuş yapı. Dünyanın en büyük beton kubbesine sahiptir."
+            },
+            { 
+                ad: "Trevi Çeşmesi", 
+                konum: [41.9009, 12.4833], 
+                ulke: "italya", 
+                kita: "avrupa", 
+                donem: "modern", 
+                aciklama: "Barok çeşme",
+                detay: "Roma'nın en büyük ve en ünlü barok çeşmesi. Deniz tanrısı Oceanus'un heykeli ile süslenmiştir."
+            },
+            { 
+                ad: "İspanyol Merdivenleri", 
+                konum: [41.9061, 12.4828], 
+                ulke: "italya", 
+                kita: "avrupa", 
+                donem: "modern", 
+                aciklama: "Ünlü merdivenler",
+                detay: "Roma'nın en ünlü merdivenleri. 135 basamaktan oluşur ve Trinita dei Monti kilisesine çıkar."
+            },
+            { 
+                ad: "Trajan Forumu", 
+                konum: [41.8956, 12.4861], 
+                ulke: "italya", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Roma imparatoru Trajan'ın forumu",
+                detay: "Roma İmparatoru Trajan tarafından yaptırılan en büyük ve en görkemli forum."
+            },
+            { 
+                ad: "Nero'nun Altın Evi", 
+                konum: [41.8914, 12.4953], 
+                ulke: "italya", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Nero'nun sarayı",
+                detay: "Roma İmparatoru Nero'nun devasa saray kompleksi. Freskleri ve mozaikleri ile ünlüdür."
+            },
+            { 
+                ad: "Caracalla Hamamları", 
+                konum: [41.8792, 12.4925], 
+                ulke: "italya", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Roma hamamları",
+                detay: "Antik Roma'nın en büyük ve en lüks hamam komplekslerinden biri. 1600 kişiye aynı anda hizmet verebiliyordu."
+            },
+            { 
+                ad: "Appian Yolu", 
+                konum: [41.8333, 12.5333], 
+                ulke: "italya", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Antik Roma yolu",
+                detay: "Antik Roma'nın en önemli ve stratejik yollarından biri. 'Yolların kraliçesi' olarak bilinir."
+            },
+            { 
+                ad: "Capri Adası", 
+                konum: [40.5500, 14.2500], 
+                ulke: "italya", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Tiberius'un villası",
+                detay: "Tyrrhenian Denizi'nde yer alan güzel ada. Roma İmparatoru Tiberius'un villası ve Mavi Mağara ile ünlüdür."
+            },
+            { 
+                ad: "Verona Arena", 
+                konum: [45.4386, 10.9928], 
+                ulke: "italya", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Roma amfi tiyatrosu",
+                detay: "Dünyanın en iyi korunmuş antik amfi tiyatrolarından biri. Günümüzde opera ve konserler için kullanılmaktadır."
+            },
+            { 
+                ad: "Paestum", 
+                konum: [40.4214, 15.0053], 
+                ulke: "italya", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Yunan tapınakları",
+                detay: "Antik Yunan şehri. İyi korunmuş üç Dorik tapınağı ile ünlüdür: Hera, Athena ve Poseidon tapınakları."
+            },
+            { 
+                ad: "Agrigento", 
+                konum: [37.2903, 13.5894], 
+                ulke: "italya", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Valle dei Templi",
+                detay: "Antik Yunan şehri. Tapınaklar Vadisi'nde iyi korunmuş yedi Yunan tapınağı bulunur."
+            },
+            { 
+                ad: "Syracuse", 
+                konum: [37.0758, 15.2867], 
+                ulke: "italya", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Antik Yunan kenti",
+                detay: "Sicilya'daki antik Yunan şehri. Arşimet'in doğum yeri ve Yunan tiyatrosu ile ünlüdür."
+            },
+            { 
+                ad: "Taormina", 
+                konum: [37.8528, 15.2881], 
+                ulke: "italya", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Yunan tiyatrosu",
+                detay: "Sicilya'nın doğu kıyısında yer alan tarihi kasaba. Etna Yanardağı manzaralı Yunan tiyatrosu ile ünlüdür."
+            },
+            { 
+                ad: "Villa Adriana", 
+                konum: [41.9425, 12.7750], 
+                ulke: "italya", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Hadrian'ın villası",
+                detay: "Roma İmparatoru Hadrian'ın devasa villası. İmparatorun seyahatlerinden etkilenerek yaptırdığı mimari stilleri barındırır."
+            },
+            { 
+                ad: "Villa d'Este", 
+                konum: [41.9636, 12.7964], 
+                ulke: "italya", 
+                kita: "avrupa", 
+                donem: "orta-cag", 
+                aciklama: "Rönesans villası",
+                detay: "Tivoli'deki Rönesans dönemi villası. Su oyunları, çeşmeler ve bahçeleri ile ünlüdür."
+            },
+            { 
+                ad: "Matera", 
+                konum: [40.6667, 16.6000], 
+                ulke: "italya", 
+                kita: "avrupa", 
+                donem: "orta-cag", 
+                aciklama: "Sassi di Matera",
+                detay: "Kaya içine oyulmuş tarihi evleri ile ünlü şehir. Dünyanın en eski sürekli yerleşim yerlerinden biridir."
+            },
+            { 
+                ad: "Alberobello", 
+                konum: [40.7833, 17.2333], 
+                ulke: "italya", 
+                kita: "avrupa", 
+                donem: "orta-cag", 
+                aciklama: "Trulli evleri",
+                detay: "Trulli olarak bilinen konik çatılı geleneksel taş evleri ile ünlü kasaba."
+            },
+            { 
+                ad: "Pisa Kulesi", 
+                konum: [43.7230, 10.3964], 
+                ulke: "italya", 
+                kita: "avrupa", 
+                donem: "orta-cag", 
+                aciklama: "Ünlü eğik kule",
+                detay: "Pisa Katedrali'nin çan kulesi. Temelindeki zayıf zemin nedeniyle eğik durmaktadır."
+            },
+            { 
+                ad: "Floransa Katedrali", 
+                konum: [43.7731, 11.2569], 
+                ulke: "italya", 
+                kita: "avrupa", 
+                donem: "orta-cag", 
+                aciklama: "Duomo",
+                detay: "Floransa'nın simgesi olan katedral. Filippo Brunelleschi'nin dev kubbesi ile ünlüdür."
+            },
+            { 
+                ad: "Venedik", 
+                konum: [45.4408, 12.3155], 
+                ulke: "italya", 
+                kita: "avrupa", 
+                donem: "orta-cag", 
+                aciklama: "Kanallar şehri",
+                detay: "118 adacık üzerine kurulu, kanalları ve gondolları ile ünlü tarihi şehir."
+            },
+            { 
+                ad: "Siena", 
+                konum: [43.3186, 11.3306], 
+                ulke: "italya", 
+                kita: "avrupa", 
+                donem: "orta-cag", 
+                aciklama: "Ortaçağ şehri",
+                detay: "Toskana bölgesindeki ortaçağ şehri. Palio at yarışı ve gotik katedrali ile ünlüdür."
+            },
+            { 
+                ad: "Assisi", 
+                konum: [43.0700, 12.6178], 
+                ulke: "italya", 
+                kita: "avrupa", 
+                donem: "orta-cag", 
+                aciklama: "Aziz Francesco'nun şehri",
+                detay: "Aziz Francesco'nun doğum yeri. Basilica di San Francesco ve ortaçağ mimarisi ile ünlüdür."
+            },
+            { 
+                ad: "Ravenna", 
+                konum: [44.4150, 12.1967], 
+                ulke: "italya", 
+                kita: "avrupa", 
+                donem: "orta-cag", 
+                aciklama: "Bizans mozaikleri",
+                detay: "Geç antik dönem ve erken ortaçağ mozaik sanatının merkezi. 8 UNESCO Dünya Mirası kilisesi vardır."
+            },
+            { 
+                ad: "Urbino", 
+                konum: [43.7250, 12.6367], 
+                ulke: "italya", 
+                kita: "avrupa", 
+                donem: "orta-cag", 
+                aciklama: "Rönesans şehri",
+                detay: "Rönesans'ın en önemli merkezlerinden biri. Dük Sarayı ve Raphael'in doğum yeri olarak bilinir."
+            },
+            { 
+                ad: "Ferrara", 
+                konum: [44.8333, 11.6167], 
+                ulke: "italya", 
+                kita: "avrupa", 
+                donem: "orta-cag", 
+                aciklama: "Estense Hanedanı",
+                detay: "Rönesans şehri. Estense Kalesi ve Rönesans şehir planlaması ile ünlüdür."
+            },
+            { 
+                ad: "Padova", 
+                konum: [45.4064, 11.8778], 
+                ulke: "italya", 
+                kita: "avrupa", 
+                donem: "orta-cag", 
+                aciklama: "Scrovegni Şapeli",
+                detay: "Giotto'nun freskleri ile ünlü Scrovegni Şapeli ve dünyanın en eski botanik bahçesine ev sahipliği yapar."
+            },
+            { 
+                ad: "Bologna", 
+                konum: [44.4939, 11.3428], 
+                ulke: "italya", 
+                kita: "avrupa", 
+                donem: "orta-cag", 
+                aciklama: "Avrupa'nın en eski üniversitesi",
+                detay: "Dünyanın en eski üniversitesine (1088) ev sahipliği yapar. Kuleleri ve kemerli sokakları ile ünlüdür."
+            },
+            { 
+                ad: "Perugia", 
+                konum: [43.1108, 12.3908], 
+                ulke: "italya", 
+                kita: "avrupa", 
+                donem: "orta-cag", 
+                aciklama: "Etrüsk şehri",
+                detay: "Etrüsk dönemine uzanan tarihi ile ünlü şehir. Ortaçağ mimarisi ve çikolatası ile tanınır."
+            },
+            { 
+                ad: "Orvieto", 
+                konum: [42.7167, 12.1000], 
+                ulke: "italya", 
+                kita: "avrupa", 
+                donem: "orta-cag", 
+                aciklama: "Tepedeki şehir",
+                detay: "Volkanik bir tepenin üzerine kurulu ortaçağ şehri. Gotik katedrali ve yeraltı şehri ile ünlüdür."
+            },
+            { 
+                ad: "Tivoli", 
+                konum: [41.9600, 12.7983], 
+                ulke: "italya", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Villa d'Este ve Hadrian'ın villası",
+                detay: "Roma yakınlarındaki tarihi kasaba. Villa d'Este ve Hadrian'ın Villası gibi önemli tarihi yapılara ev sahipliği yapar."
+            },
+
+            // YUNANİSTAN (35 alan)
+            { 
+                ad: "Akropolis", 
+                konum: [37.9715, 23.7257], 
+                ulke: "yunani̇stan", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Atina'nın antik kalesi",
+                detay: "Atina'nın simgesi olan antik kale. Parthenon Tapınağı, Erechtheion, Propylaea ve Athena Nike Tapınağı gibi klasik Yunan mimarisinin en önemli örneklerini barındırır."
+            },
+            { 
+                ad: "Delfi", 
+                konum: [38.4823, 22.5013], 
+                ulke: "yunani̇stan", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Antik Yunan dünyasının kehanet merkezi",
+                detay: "Antik Yunan döneminde dünyanın merkezi (omphalos) olarak kabul edilen kehanet merkezi. Apollon Tapınağı, tiyatro, stadyum ve hazine binaları ile ünlüdür."
+            },
+            { 
+                ad: "Knossos", 
+                konum: [35.2981, 25.1631], 
+                ulke: "yunani̇stan", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Minos uygarlığının merkezi",
+                detay: "Girit'teki Minos uygarlığının en büyük ve en önemli saray kompleksi. Labirent ve Minotor efsanesi ile ilişkilidir."
+            },
+            { 
+                ad: "Olympia", 
+                konum: [37.6383, 21.6300], 
+                ulke: "yunani̇stan", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Antik Olimpiyat Oyunları'nın doğduğu yer",
+                detay: "Antik Olimpiyat Oyunları'nın doğduğu ve her dört yılda bir düzenlendiği kutsal alan. Zeus Tapınağı ve stadı ile ünlüdür."
+            },
+            { 
+                ad: "Mycenae", 
+                konum: [37.7308, 22.7561], 
+                ulke: "yunani̇stan", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Miken uygarlığının merkezi",
+                detay: "Miken uygarlığının en önemli şehri. Aslanlı Kapı, kral mezarları ve Agamemnon'un maskesi ile ünlüdür."
+            },
+            { 
+                ad: "Sparta", 
+                konum: [37.0819, 22.4231], 
+                ulke: "yunani̇stan", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Antik Yunan'ın askeri gücü",
+                detay: "Antik Yunanistan'ın askeri gücü olarak ün yapmış şehir devleti. Disiplinli askeri sistemi ile bilinir."
+            },
+            { 
+                ad: "Epidaurus", 
+                konum: [37.5981, 23.0744], 
+                ulke: "yunani̇stan", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Antik tiyatro ile ünlü",
+                detay: "Antik Yunan tiyatrosunun en iyi korunmuş örneklerinden biri. Mükemmel akustiği ile ünlüdür."
+            },
+            { 
+                ad: "Thebes", 
+                konum: [38.3186, 23.3189], 
+                ulke: "yunani̇stan", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Antik Yunan şehir devleti",
+                detay: "Antik Yunanistan'ın önemli şehir devletlerinden biri. Oedipus ve Antigone efsaneleri ile ilişkilidir."
+            },
+            { 
+                ad: "Corinth", 
+                konum: [37.9381, 22.9272], 
+                ulke: "yunani̇stan", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Antik Yunan şehri",
+                detay: "Antik Yunanistan'ın zengin ticaret şehri. Korint Kanalı ve Apollon Tapınağı ile ünlüdür."
+            },
+            { 
+                ad: "Argos", 
+                konum: [37.6333, 22.7333], 
+                ulke: "yunani̇stan", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Antik Yunan şehri",
+                detay: "Avrupa'nın en eski sürekli yerleşim yerlerinden biri. Antik tiyatro ve Hera tapınağı ile ünlüdür."
+            },
+            { 
+                ad: "Rhodes", 
+                konum: [36.4408, 28.2225], 
+                ulke: "yunani̇stan", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Rodos Heykeli'nin bulunduğu yer",
+                detay: "Antik dünyanın yedi harikasından biri olan Rodos Heykeli'nin bulunduğu ada. Ortaçağ şehri ve kalesi ile ünlüdür."
+            },
+            { 
+                ad: "Crete", 
+                konum: [35.2400, 24.8097], 
+                ulke: "yunani̇stan", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Minos uygarlığının merkezi",
+                detay: "Yunanistan'ın en büyük adası. Minos uygarlığının merkezi olarak bilinir."
+            },
+            { 
+                ad: "Santorini", 
+                konum: [36.3932, 25.4615], 
+                ulke: "yunani̇stan", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Akrotiri antik kenti",
+                detay: "Volkanik patlama sonucu oluşmuş ada. Minoan uygarlığına ait Akrotiri antik kenti ile ünlüdür."
+            },
+            { 
+                ad: "Meteora", 
+                konum: [39.7142, 21.6311], 
+                ulke: "yunani̇stan", 
+                kita: "avrupa", 
+                donem: "orta-cag", 
+                aciklama: "Manastırlar",
+                detay: "Devasa kaya sütunlarının üzerine inşa edilmiş ortaçağ manastırları. 'Gökyüzünde asılı' anlamına gelir."
+            },
+            { 
+                ad: "Mount Athos", 
+                konum: [40.1578, 24.3264], 
+                ulke: "yunani̇stan", 
+                kita: "avrupa", 
+                donem: "orta-cag", 
+                aciklama: "Ortodoks manastırları",
+                detay: "Sadece erkeklerin girebildiği özerk bölge. 20 Ortodoks manastırı bulunur."
+            },
+            { 
+                ad: "Mystras", 
+                konum: [37.0747, 22.3678], 
+                ulke: "yunani̇stan", 
+                kita: "avrupa", 
+                donem: "orta-cag", 
+                aciklama: "Bizans şehri",
+                detay: "Ortaçağ Bizans şehri. Kale, saraylar ve kiliseleri ile ünlüdür."
+            },
+            { 
+                ad: "Philippi", 
+                konum: [41.0125, 24.2861], 
+                ulke: "yunani̇stan", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Antik Makedon şehri",
+                detay: "Makedon Kralı II. Philip tarafından kurulan antik şehir. Erken Hristiyanlık merkezi olarak önemlidir."
+            },
+            { 
+                ad: "Vergina", 
+                konum: [40.4861, 22.3158], 
+                ulke: "yunani̇stan", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Makedon kraliyet mezarları",
+                detay: "Makedon kraliyet mezarlarının bulunduğu antik kent. Büyük İskender'in babası II. Philip'in mezarı buradadır."
+            },
+            { 
+                ad: "Dodona", 
+                konum: [39.5464, 20.7875], 
+                ulke: "yunani̇stan", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Antik kehanet merkezi",
+                detay: "Yunanistan'daki en eski kehanet merkezi. Zeus Tapınağı ve antik tiyatro ile ünlüdür."
+            },
+            { 
+                ad: "Nemea", 
+                konum: [37.8083, 22.7100], 
+                ulke: "yunani̇stan", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Antik stadyum",
+                detay: "Antik Nemea Oyunları'nın düzenlendiği yer. Stadyum ve Zeus Tapınağı kalıntıları bulunur."
+            },
+            { 
+                ad: "Isthmia", 
+                konum: [37.9158, 22.9950], 
+                ulke: "yunani̇stan", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Antik oyunların yapıldığı yer",
+                detay: "İsthmian Oyunları'nın düzenlendiği antik site. Poseidon Tapınağı ve stadyum kalıntıları vardır."
+            },
+            { 
+                ad: "Sounion", 
+                konum: [37.6500, 24.0242], 
+                ulke: "yunani̇stan", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Poseidon Tapınağı",
+                detay: "Atina'nın güneyindeki burunda yer alan Poseidon Tapınağı. Ege Denizi manzarası ile ünlüdür."
+            },
+            { 
+                ad: "Aegina", 
+                konum: [37.7464, 23.4278], 
+                ulke: "yunani̇stan", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Aphaia Tapınağı",
+                detay: "Saronic Körfezi'ndeki ada. İyi korunmuş Aphaia Tapınağı ile ünlüdür."
+            },
+            { 
+                ad: "Brauron", 
+                konum: [37.9258, 23.9944], 
+                ulke: "yunani̇stan", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Artemis Tapınağı",
+                detay: "Antik Artemis kültünün önemli merkezlerinden biri. Kız çocuklarının eğitimi ile ilişkilidir."
+            },
+            { 
+                ad: "Rhamnous", 
+                konum: [38.2228, 24.0272], 
+                ulke: "yunani̇stan", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Nemesis Tapınağı",
+                detay: "Attika'daki antik kent. Nemesis Tapınağı ve askeri kale kalıntıları ile ünlüdür."
+            },
+            { 
+                ad: "Eleusis", 
+                konum: [38.0414, 23.5378], 
+                ulke: "yunani̇stan", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Eleusis Gizemleri",
+                detay: "Antik dünyanın en önemli gizem kültlerinden Eleusis Gizemleri'nin merkezi."
+            },
+            { 
+                ad: "Marathon", 
+                konum: [38.1558, 23.9628], 
+                ulke: "yunani̇stan", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Marathon Savaşı",
+                detay: "MÖ 490'da Persler ile Yunanlar arasında yapılan Marathon Savaşı'nın gerçekleştiği yer."
+            },
+            { 
+                ad: "Thermopylae", 
+                konum: [38.7967, 22.5367], 
+                ulke: "yunani̇stan", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "300 Spartalı savaşı",
+                detay: "MÖ 480'de Persler ile Spartalılar arasında yapılan Thermopylae Savaşı'nın gerçekleştiği dar geçit."
+            },
+            { 
+                ad: "Platea", 
+                konum: [38.2211, 23.2692], 
+                ulke: "yunani̇stan", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Antik savaş alanı",
+                detay: "MÖ 479'da Persler ile Yunanlar arasında yapılan Platea Savaşı'nın gerçekleştiği yer."
+            },
+            { 
+                ad: "Mantineia", 
+                konum: [37.6167, 22.3833], 
+                ulke: "yunani̇stan", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Antik savaş alanı",
+                detay: "Antik Yunanistan'da önemli savaşların yapıldığı şehir devleti."
+            },
+            { 
+                ad: "Leuctra", 
+                konum: [38.2667, 23.1667], 
+                ulke: "yunani̇stan", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Antik savaş alanı",
+                detay: "MÖ 371'de Thebaililer ile Spartalılar arasında yapılan Leuctra Savaşı'nın gerçekleştiği yer."
+            },
+            { 
+                ad: "Chaeronea", 
+                konum: [38.4950, 22.8447], 
+                ulke: "yunani̇stan", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Antik savaş alanı",
+                detay: "MÖ 338'de Makedonlar ile Yunan şehir devletleri arasında yapılan Chaeronea Savaşı'nın gerçekleştiği yer."
+            },
+            { 
+                ad: "Amphipolis", 
+                konum: [40.8231, 23.8467], 
+                ulke: "yunani̇stan", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Antik Makedon şehri",
+                detay: "Strymon Nehri üzerindeki önemli Makedon şehri. Büyük İskender'in generali için yapılmış anıt mezarı ile ünlüdür."
+            },
+            { 
+                ad: "Stagira", 
+                konum: [40.5914, 23.7947], 
+                ulke: "yunani̇stan", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Aristoteles'in doğum yeri",
+                detay: "Aristoteles'in doğduğu antik Makedon şehri. Filozofun heykeli ve akademisi bulunur."
+            },
+            { 
+                ad: "Pella", 
+                konum: [40.7586, 22.5192], 
+                ulke: "yunani̇stan", 
+                kita: "avrupa", 
+                donem: "antik", 
+                aciklama: "Makedon Krallığı'nın başkenti",
+                detay: "Makedon Krallığı'nın başkenti ve Büyük İskender'in doğum yeri. Mozaikleri ve saray kalıntıları ile ünlüdür."
+            },
+
+            // MISIR (28 alan)
+            { 
+                ad: "Giza Piramitleri", 
+                konum: [29.9792, 31.1342], 
+                ulke: "misir", 
+                kita: "afrika", 
+                donem: "antik", 
+                aciklama: "Antik dünyanın yedi harikasından biri",
+                detay: "Keops, Kefren ve Mikerinos piramitlerinden oluşan antik Mısır nekropolü. Giza Büyük Sfenksi ile birlikte MÖ 26. yüzyılda inşa edilmiştir."
+            },
+            { 
+                ad: "Luksor Tapınağı", 
+                konum: [25.6833, 32.6394], 
+                ulke: "misir", 
+                kita: "afrika", 
+                donem: "antik", 
+                aciklama: "Antik Mısır'ın görkemli tapınaklarından",
+                detay: "Antik Mısır'ın Yeni Krallık döneminde inşa edilen büyük tapınak kompleksi. Amun-Ra, Mut ve Khonsu tanrılarına adanmıştır."
+            },
+            { 
+                ad: "Karnak Tapınağı", 
+                konum: [25.7186, 32.6572], 
+                ulke: "misir", 
+                kita: "afrika", 
+                donem: "antik", 
+                aciklama: "Dünyanın en büyük antik tapınak kompleksi",
+                detay: "Dünyanın en büyük antik dini yapı kompleksi. 2000 yıl boyunca inşa edilmiş, devasa sütunlar, obeliskler ve tapınaklar içerir."
+            },
+            { 
+                ad: "Krallar Vadisi", 
+                konum: [25.7403, 32.6019], 
+                ulke: "misir", 
+                kita: "afrika", 
+                donem: "antik", 
+                aciklama: "Firavun mezarları",
+                detay: "Yeni Krallık dönemi firavunlarının ve soylularının mezarlarının bulunduğu vadi. Tutankhamun'un mezarı buradadır."
+            },
+            { 
+                ad: "Kraliçeler Vadisi", 
+                konum: [25.7261, 32.5925], 
+                ulke: "misir", 
+                kita: "afrika", 
+                donem: "antik", 
+                aciklama: "Kraliçe mezarları",
+                detay: "Yeni Krallık dönemi kraliçelerinin, prenslerinin ve soylularının mezarlarının bulunduğu vadi."
+            },
+            { 
+                ad: "Abu Simbel", 
+                konum: [22.3369, 31.6256], 
+                ulke: "misir", 
+                kita: "afrika", 
+                donem: "antik", 
+                aciklama: "II. Ramses tapınakları",
+                detay: "II. Ramses tarafından kayalara oyulmuş iki dev tapınak. Asvan Barajı'nın yapımı sırasında yüksek bir yere taşınmıştır."
+            },
+            { 
+                ad: "Sakkara", 
+                konum: [29.8711, 31.2164], 
+                ulke: "misir", 
+                kita: "afrika", 
+                donem: "antik", 
+                aciklama: "Basamaklı piramit",
+                detay: "Mısır'ın en eski piramidi olan Basamaklı Piramit'in bulunduğu nekropol. İmhotep tarafından Kral Djoser için inşa edilmiştir."
+            },
+            { 
+                ad: "Dahshur", 
+                konum: [29.8083, 31.2333], 
+                ulke: "misir", 
+                kita: "afrika", 
+                donem: "antik", 
+                aciklama: "Kırmızı Piramit",
+                detay: "Bent Piramidi ve Kırmızı Piramit'in bulunduğu nekropol. Piramitlerin gelişim sürecini gösteren önemli bir alandır."
+            },
+            { 
+                ad: "Memfis", 
+                konum: [29.8486, 31.2583], 
+                ulke: "misir", 
+                kita: "afrika", 
+                donem: "antik", 
+                aciklama: "Antik Mısır'ın başkenti",
+                detay: "Antik Mısır'ın eski başkenti. II. Ramses'in devasa heykeli ve alabaster sfenksi ile ünlüdür."
+            },
+            { 
+                ad: "Abydos", 
+                konum: [26.1850, 31.9189], 
+                ulke: "misir", 
+                kita: "afrika", 
+                donem: "antik", 
+                aciklama: "Osiris tapınağı",
+                detay: "Osiris kültünün merkezi. Seti I Tapınağı ve erken hanedan kral mezarları ile ünlüdür."
+            },
+            { 
+                ad: "Dendera", 
+                konum: [26.1422, 32.6700], 
+                ulke: "misir", 
+                kita: "afrika", 
+                donem: "antik", 
+                aciklama: "Hathor tapınağı",
+                detay: "Hathor Tapınağı kompleksi. İyi korunmuş rölyefleri ve Dendera Zodyağı ile ünlüdür."
+            },
+            { 
+                ad: "Edfu", 
+                konum: [24.9783, 32.8731], 
+                ulke: "misir", 
+                kita: "afrika", 
+                donem: "antik", 
+                aciklama: "Horus tapınağı",
+                detay: "Mısır'ın en iyi korunmuş tapınağı. Horus'a adanmıştır ve Ptolemaios döneminde inşa edilmiştir."
+            },
+            { 
+                ad: "Kom Ombo", 
+                konum: [24.4519, 32.9283], 
+                ulke: "misir", 
+                kita: "afrika", 
+                donem: "antik", 
+                aciklama: "İkili tapınak",
+                detay: "İki tanrıya (Sobek ve Horus) adanmış ikili tapınak. Nil nehri kıyısında yer alır."
+            },
+            { 
+                ad: "Philae", 
+                konum: [24.0256, 32.8839], 
+                ulke: "misir", 
+                kita: "afrika", 
+                donem: "antik", 
+                aciklama: "Isis tapınağı",
+                detay: "Isis Tapınağı kompleksi. Asvan Barajı'nın yapımı sırasında Agilkia Adası'na taşınmıştır."
+            },
+            { 
+                ad: "Esna", 
+                konum: [25.2933, 32.5567], 
+                ulke: "misir", 
+                kita: "afrika", 
+                donem: "antik", 
+                aciklama: "Khnum tapınağı",
+                detay: "Khnum Tapınağı. İyi korunmuş sütunları ve tavan rölyefleri ile ünlüdür."
+            },
+            { 
+                ad: "Beni Hasan", 
+                konum: [27.9333, 30.8833], 
+                ulke: "misir", 
+                kita: "afrika", 
+                donem: "antik", 
+                aciklama: "Mezarlar",
+                detay: "Orta Krallık dönemi soylu mezarları. Duvar resimleri ve günlük yaşam sahneleri ile ünlüdür."
+            },
+            { 
+                ad: "Amarna", 
+                konum: [27.6458, 30.8994], 
+                ulke: "misir", 
+                kita: "afrika", 
+                donem: "antik", 
+                aciklama: "Akhenaton'un başkenti",
+                detay: "Firavun Akhenaton tarafından kurulan ve Aten'e tapınma merkezi olan kısa ömürlü başkent."
+            },
+            { 
+                ad: "Deir el-Bahari", 
+                konum: [25.7383, 32.6069], 
+                ulke: "misir", 
+                kita: "afrika", 
+                donem: "antik", 
+                aciklama: "Hatshepsut tapınağı",
+                detay: "Kadın firavun Hatshepsut'un tapınağı. Kayalara oyulmuş üç teraslı mimarisi ile ünlüdür."
+            },
+            { 
+                ad: "Deir el-Medina", 
+                konum: [25.7286, 32.6019], 
+                ulke: "misir", 
+                kita: "afrika", 
+                donem: "antik", 
+                aciklama: "Zanaatkarlar köyü",
+                detay: "Krallar Vadisi'nde çalışan işçi ve zanaatkarların köyü. Günlük yaşam hakkında önemli bilgiler sağlar."
+            },
+            { 
+                ad: "Medinet Habu", 
+                konum: [25.7200, 32.6006], 
+                ulke: "misir", 
+                kita: "afrika", 
+                donem: "antik", 
+                aciklama: "III. Ramses tapınağı",
+                detay: "III. Ramses'in cenaze tapınağı. Askeri başarılarını gösteren rölyefler ile süslenmiştir."
+            },
+            { 
+                ad: "Valley of the Nobles", 
+                konum: [25.7333, 32.6167], 
+                ulke: "misir", 
+                kita: "afrika", 
+                donem: "antik", 
+                aciklama: "Asil mezarları",
+                detay: "Krallar Vadisi yakınlarındaki soylu mezarları. Renkli duvar resimleri ile ünlüdür."
+            },
+            { 
+                ad: "Faiyum", 
+                konum: [29.3083, 30.8425], 
+                ulke: "misir", 
+                kita: "afrika", 
+                donem: "antik", 
+                aciklama: "Antik vaha",
+                detay: "Kahire'nin güneybatısındaki vaha. Eski ve Orta Krallık dönemi mezarları ile ünlüdür."
+            },
+            { 
+                ad: "Sinai", 
+                konum: [29.5000, 33.8333], 
+                ulke: "misir", 
+                kita: "afrika", 
+                donem: "antik", 
+                aciklama: "St. Catherine Manastırı",
+                detay: "Sinai Yarımadası'ndaki tarihi bölge. St. Catherine Manastırı ve Musa Dağı ile ünlüdür."
+            },
+            { 
+                ad: "Alexandria", 
+                konum: [31.2000, 29.9167], 
+                ulke: "misir", 
+                kita: "afrika", 
+                donem: "antik", 
+                aciklama: "Antik kütüphane",
+                detay: "Büyük İskender tarafından kurulan antik şehir. İskenderiye Kütüphanesi ve Feneri ile ünlüdür."
+            },
+            { 
+                ad: "Rosetta", 
+                konum: [31.4044, 30.4164], 
+                ulke: "misir", 
+                kita: "afrika", 
+                donem: "modern", 
+                aciklama: "Rosetta Taşı'nın bulunduğu yer",
+                detay: "Mısır hiyerogliflerinin çözülmesini sağlayan Rosetta Taşı'nın 1799'da bulunduğu şehir."
+            },
+            { 
+                ad: "Suez", 
+                konum: [29.9667, 32.5500], 
+                ulke: "misir", 
+                kita: "afrika", 
+                donem: "modern", 
+                aciklama: "Süveyş Kanalı",
+                detay: "Süveyş Kanalı'nın Akdeniz girişindeki şehir. Dünyanın en önemli su yollarından birinin başlangıcıdır."
+            },
+            { 
+                ad: "Port Said", 
+                konum: [31.2667, 32.3000], 
+                ulke: "misir", 
+                kita: "afrika", 
+                donem: "modern", 
+                aciklama: "Kanal şehri",
+                detay: "Süveyş Kanalı'nın Akdeniz çıkışındaki şehir. Kanalın açılışı ile birlikte kurulmuştur."
+            },
+            { 
+                ad: "Cairo", 
+                konum: [30.0444, 31.2358], 
+                ulke: "misir", 
+                kita: "afrika", 
+                donem: "orta-cag", 
+                aciklama: "Kahire'nin tarihi bölgeleri",
+                detay: "Mısır'ın başkenti. İslami Kahire bölgesi, El-Ezher Camii ve Han el-Halili çarşısı ile ünlüdür."
+            },
+
+            // MEKSİKA (25 alan)
+            { 
+                ad: "Chichen Itza", 
+                konum: [20.6831, -88.5686], 
+                ulke: "meksi̇ka", 
+                kita: "kuzey-amerika", 
+                donem: "orta-cag", 
+                aciklama: "Maya uygarlığının ünlü kenti",
+                detay: "Maya uygarlığının en ünlü ve en iyi korunmuş şehirlerinden biri. Kukulkan Piramidi (El Castillo), Savaşçılar Tapınağı, Caracol gözlemevi ve 365 basamaklı piramidi ile ünlüdür."
+            },
+            { 
+                ad: "Teotihuacan", 
+                konum: [19.6925, -98.8439], 
+                ulke: "meksi̇ka", 
+                kita: "kuzey-amerika", 
+                donem: "antik", 
+                aciklama: "Meksika'daki dev piramitler kenti",
+                detay: "MS 1-7. yüzyıllar arasında var olan antik kent. Güneş Piramidi, Ay Piramidi ve Tüylü Yılan Tapınağı (Quetzalcoatl) ile ünlüdür."
+            },
+            { 
+                ad: "Palenque", 
+                konum: [17.4839, -92.0458], 
+                ulke: "meksi̇ka", 
+                kita: "kuzey-amerika", 
+                donem: "antik", 
+                aciklama: "Maya şehri",
+                detay: "Maya uygarlığının en önemli şehirlerinden biri. Pakal'ın Mezar Tapınağı, saray kompleksi ve Yazıtlar Tapınağı ile ünlüdür."
+            },
+            { 
+                ad: "Tulum", 
+                konum: [20.2125, -87.4294], 
+                ulke: "meksi̇ka", 
+                kita: "kuzey-amerika", 
+                donem: "orta-cag", 
+                aciklama: "Sahildeki Maya şehri",
+                detay: "Karayip Denizi kıyısındaki tek Maya şehri. Kale, freskler ve muhteşem plaj manzarası ile ünlüdür."
+            },
+            { 
+                ad: "Uxmal", 
+                konum: [20.3594, -89.7711], 
+                ulke: "meksi̇ka", 
+                kita: "kuzey-amerika", 
+                donem: "orta-cag", 
+                aciklama: "Maya şehri",
+                detay: "Puuc mimari tarzının en iyi örneklerini sergileyen Maya şehri. Büyücü Piramidi ve Guvernör Sarayı ile ünlüdür."
+            },
+            { 
+                ad: "Monte Alban", 
+                konum: [17.0439, -96.7672], 
+                ulke: "meksi̇ka", 
+                kita: "kuzey-amerika", 
+                donem: "antik", 
+                aciklama: "Zapotek şehri",
+                detay: "Zapotek uygarlığının başkenti. 400 metre yükseklikteki düz bir tepe üzerine kurulmuştur. Dansçılar Tapınağı ile ünlüdür."
+            },
+            { 
+                ad: "El Tajin", 
+                konum: [20.4481, -97.3783], 
+                ulke: "meksi̇ka", 
+                kita: "kuzey-amerika", 
+                donem: "antik", 
+                aciklama: "Totonac şehri",
+                detay: "Totonac uygarlığının başkenti. Nişler Piramidi ve top oyunu sahaları ile ünlüdür."
+            },
+            { 
+                ad: "Coba", 
+                konum: [20.4944, -87.7369], 
+                ulke: "meksi̇ka", 
+                kita: "kuzey-amerika", 
+                donem: "antik", 
+                aciklama: "Maya şehri",
+                detay: "Orman içindeki geniş Maya şehri. Nohoch Mul Piramidi ve sacbeob (beyaz yollar) ağı ile ünlüdür."
+            },
+            { 
+                ad: "Ek Balam", 
+                konum: [20.8917, -88.1364], 
+                ulke: "meksi̇ka", 
+                kita: "kuzey-amerika", 
+                donem: "antik", 
+                aciklama: "Maya şehri",
+                detay: "Geç Klasik dönem Maya şehri. İyi korunmuş stuko heykelleri ve Akropolis'i ile ünlüdür."
+            },
+            { 
+                ad: "Calakmul", 
+                konum: [18.1056, -89.8108], 
+                ulke: "meksi̇ka", 
+                kita: "kuzey-amerika", 
+                donem: "antik", 
+                aciklama: "Maya şehri",
+                detay: "Guatemala sınırındaki Maya şehri. İki büyük piramidi ve stel koleksiyonu ile ünlüdür."
+            },
+            { 
+                ad: "Bonampak", 
+                konum: [16.7050, -91.0664], 
+                ulke: "meksi̇ka", 
+                kita: "kuzey-amerika", 
+                donem: "antik", 
+                aciklama: "Maya duvar resimleri",
+                detay: "Ünlü Maya duvar resimlerine sahip şehir. Savaş, tören ve günlük yaşam sahnelerini tasvir eden freskler içerir."
+            },
+            { 
+                ad: "Yaxchilan", 
+                konum: [16.9000, -90.9667], 
+                ulke: "meksi̇ka", 
+                kita: "kuzey-amerika", 
+                donem: "antik", 
+                aciklama: "Maya şehri",
+                detay: "Usumacinta Nehri kıyısındaki Maya şehri. Lintelleri ve akropolisi ile ünlüdür."
+            },
+            { 
+                ad: "Cholula", 
+                konum: [19.0581, -98.3019], 
+                ulke: "meksi̇ka", 
+                kita: "kuzey-amerika", 
+                donem: "antik", 
+                aciklama: "Dünyanın en büyük piramidi",
+                detay: "Dünyanın en büyük piramidi olan Tepanapa Piramidi'nin bulunduğu şehir. Üzerine İspanyol kilisesi inşa edilmiştir."
+            },
+            { 
+                ad: "Xochicalco", 
+                konum: [18.8042, -99.2964], 
+                ulke: "meksi̇ka", 
+                kita: "kuzey-amerika", 
+                donem: "antik", 
+                aciklama: "Antik şehir",
+                detay: "Geç Klasik dönem şehri. Çeşitli Mezoamerikan kültürlerinin etkilerini taşır. Tüylü Yılan Tapınağı ile ünlüdür."
+            },
+            { 
+                ad: "Malinalco", 
+                konum: [18.9478, -99.4961], 
+                ulke: "meksi̇ka", 
+                kita: "kuzey-amerika", 
+                donem: "antik", 
+                aciklama: "Aztek tapınağı",
+                detay: "Kaya içine oyulmuş Aztek tapınağı. Kartal ve jaguar savaşçılarına adanmıştır."
+            },
+            { 
+                ad: "Tlatelolco", 
+                konum: [19.4522, -99.1372], 
+                ulke: "meksi̇ka", 
+                kita: "kuzey-amerika", 
+                donem: "antik", 
+                aciklama: "Aztek pazarı",
+                detay: "Tenochtitlan'ın ikiz şehri ve ana pazar yeri. Üç Kültür Meydanı ve Santiago Kilisesi ile ünlüdür."
+            },
+            { 
+                ad: "Tenochtitlan", 
+                konum: [19.4350, -99.1314], 
+                ulke: "meksi̇ka", 
+                kita: "kuzey-amerika", 
+                donem: "antik", 
+                aciklama: "Aztek başkenti",
+                detay: "Aztek İmparatorluğu'nun başkenti. Texcoco Gölü'ndeki bir adada kurulmuştu. İspanyollar tarafından yıkılmıştır."
+            },
+            { 
+                ad: "Templo Mayor", 
+                konum: [19.4344, -99.1314], 
+                ulke: "meksi̇ka", 
+                kita: "kuzey-amerika", 
+                donem: "antik", 
+                aciklama: "Aztek ana tapınağı",
+                detay: "Tenochtitlan'ın ana tapınağı. İkiz tapınak (Huitzilopochtli ve Tlaloc) ve sunaklar içerir."
+            },
+            { 
+                ad: "Museo Nacional de Antropología", 
+                konum: [19.4261, -99.1861], 
+                ulke: "meksi̇ka", 
+                kita: "kuzey-amerika", 
+                donem: "modern", 
+                aciklama: "Antropoloji müzesi",
+                detay: "Dünyanın en önemli antropoloji müzelerinden biri. Mezoamerikan uygarlıklarına ait eserler sergilenir."
+            },
+            { 
+                ad: "Guanajuato", 
+                konum: [21.0186, -101.2567], 
+                ulke: "meksi̇ka", 
+                kita: "kuzey-amerika", 
+                donem: "modern", 
+                aciklama: "Tarihi şehir",
+                detay: "Kolonyal dönem mimarisi ve gümüş madenleri ile ünlü tarihi şehir. Yeraltı tünelleri ve mumya müzesi vardır."
+            },
+            { 
+                ad: "Morelia", 
+                konum: [19.7022, -101.1922], 
+                ulke: "meksi̇ka", 
+                kita: "kuzey-amerika", 
+                donem: "modern", 
+                aciklama: "Tarihi şehir",
+                detay: "Barok mimarisi ile ünlü kolonyal şehir. Katedral, su kemerleri ve pembe taş binaları ile tanınır."
+            },
+            { 
+                ad: "Puebla", 
+                konum: [19.0433, -98.2019], 
+                ulke: "meksi̇ka", 
+                kita: "kuzey-amerika", 
+                donem: "modern", 
+                aciklama: "Tarihi şehir",
+                detay: "Talavera çinileri ve kolonyal mimarisi ile ünlü şehir. Cinco de Mayo savaşının yapıldığı yerdir."
+            },
+            { 
+                ad: "Oaxaca", 
+                konum: [17.0606, -96.7253], 
+                ulke: "meksi̇ka", 
+                kita: "kuzey-amerika", 
+                donem: "modern", 
+                aciklama: "Tarihi şehir",
+                detay: "Zapotek ve Mixtec kültürlerinin merkezi. Santo Domingo kilisesi ve etnobotanik bahçesi ile ünlüdür."
+            },
+            { 
+                ad: "Campeche", 
+                konum: [19.8453, -90.5347], 
+                ulke: "meksi̇ka", 
+                kita: "kuzey-amerika", 
+                donem: "modern", 
+                aciklama: "Tarihi şehir",
+                detay: "Karayip kıyısındaki surlarla çevrili kolonyal şehir. Korsan saldırılarına karşı inşa edilmiştir."
+            },
+            { 
+                ad: "Merida", 
+                konum: [20.9667, -89.6167], 
+                ulke: "meksi̇ka", 
+                kita: "kuzey-amerika", 
+                donem: "modern", 
+                aciklama: "Maya kültür merkezi",
+                detay: "Yucatan'ın başkenti ve Maya kültürünün merkezi. Kolonyal mimarisi ve geleneksel mutfağı ile ünlüdür."
+            },
+
+            // PERU (22 alan)
+            { 
+                ad: "Machu Picchu", 
+                konum: [-13.1631, -72.5450], 
+                ulke: "peru", 
+                kita: "guney-amerika", 
+                donem: "orta-cag", 
+                aciklama: "İnka İmparatorluğu'nun kayıp kenti",
+                detay: "15. yüzyılda İnka İmparatorluğu tarafından inşa edilmiş dağlık yerleşim. Deniz seviyesinden 2.430 metre yükseklikte kurulmuştur."
+            },
+            { 
+                ad: "Cusco", 
+                konum: [-13.5320, -71.9675], 
+                ulke: "peru", 
+                kita: "guney-amerika", 
+                donem: "orta-cag", 
+                aciklama: "İnka İmparatorluğu'nun başkenti",
+                detay: "İnka İmparatorluğu'nun başkenti ve 'dünyanın göbeği' olarak adlandırılan şehir. İspanyol sömürge mimarisi ile İnka taş işçiliğinin mükemmel bir karışımını sunar."
+            },
+            { 
+                ad: "Sacsayhuaman", 
+                konum: [-13.5083, -71.9817], 
+                ulke: "peru", 
+                kita: "guney-amerika", 
+                donem: "orta-cag", 
+                aciklama: "İnka kalesi",
+                detay: "Cusco'nun üzerindeki devasa İnka kalesi. Mükemmel şekilde kesilmiş dev taş bloklarla inşa edilmiştir."
+            },
+            { 
+                ad: "Ollantaytambo", 
+                konum: [-13.2575, -72.2636], 
+                ulke: "peru", 
+                kita: "guney-amerika", 
+                donem: "orta-cag", 
+                aciklama: "İnka kalesi",
+                detay: "İnka döneminden kalma en iyi korunmuş yerleşimlerden biri. Terasları, tapınakları ve su sistemleri ile ünlüdür."
+            },
+            { 
+                ad: "Pisac", 
+                konum: [-13.4167, -71.8500], 
+                ulke: "peru", 
+                kita: "guney-amerika", 
+                donem: "orta-cag", 
+                aciklama: "İnka terasları",
+                detay: "Kutsal Vadi'deki İnka kenti. Geniş tarım terasları, güneş tapınağı ve mezarlıkları ile ünlüdür."
+            },
+            { 
+                ad: "Moray", 
+                konum: [-13.3297, -72.1967], 
+                ulke: "peru", 
+                kita: "guney-amerika", 
+                donem: "orta-cag", 
+                aciklama: "İnka tarım laboratuvarı",
+                detay: "Dairesel tarım terasları. İnkaların farklı iklim koşullarında tarım deneyleri yaptığı bir laboratuvar olarak kullanılmıştır."
+            },
+            { 
+                ad: "Maras", 
+                konum: [-13.3333, -72.1567], 
+                ulke: "peru", 
+                kita: "guney-amerika", 
+                donem: "orta-cag", 
+                aciklama: "İnka tuz madenleri",
+                detay: "İnka döneminden beri kullanılan tuz madenleri. Binlerce tuz havuzu dağ yamacında basamaklar halinde uzanır."
+            },
+            { 
+                ad: "Choquequirao", 
+                konum: [-13.3925, -72.8742], 
+                ulke: "peru", 
+                kita: "guney-amerika", 
+                donem: "orta-cag", 
+                aciklama: "Machu Picchu'nun kardeş şehri",
+                detay: "Machu Picchu'ya benzeyen ancak daha uzak ve az ziyaret edilen bir İnka şehri. Lama şeklindeki terasları ile ünlüdür."
+            },
+            { 
+                ad: "Nazca Çizgileri", 
+                konum: [-14.7167, -75.1333], 
+                ulke: "peru", 
+                kita: "guney-amerika", 
+                donem: "antik", 
+                aciklama: "Dev jeoglifler",
+                detay: "Nazca Çölü'ndeki devasa jeoglifler. Kuş, maymun, örümcek ve geometrik şekillerden oluşur. Sadece havadan görülebilir."
+            },
+            { 
+                ad: "Chan Chan", 
+                konum: [-8.1056, -79.0750], 
+                ulke: "peru", 
+                kita: "guney-amerika", 
+                donem: "antik", 
+                aciklama: "Chimu İmparatorluğu'nun başkenti",
+                detay: "Dünyanın en büyük kerpiç şehri. Chimu İmparatorluğu'nun başkentiydi ve 10 saray kompleksi içerir."
+            },
+            { 
+                ad: "Huaca del Sol", 
+                konum: [-8.1333, -79.0333], 
+                ulke: "peru", 
+                kita: "guney-amerika", 
+                donem: "antik", 
+                aciklama: "Moche piramidi",
+                detay: "Moche uygarlığına ait en büyük kerpiç piramit. 140 milyon kerpiç tuğla kullanılarak inşa edilmiştir."
+            },
+            { 
+                ad: "Huaca de la Luna", 
+                konum: [-8.1333, -79.0333], 
+                ulke: "peru", 
+                kita: "guney-amerika", 
+                donem: "antik", 
+                aciklama: "Moche piramidi",
+                detay: "Huaca del Sol'un karşısındaki piramit. Renkli duvar resimleri ve rölyefleri ile ünlüdür."
+            },
+            { 
+                ad: "Sipan", 
+                konum: [-6.8167, -79.6000], 
+                ulke: "peru", 
+                kita: "guney-amerika", 
+                donem: "antik", 
+                aciklama: "Moche kral mezarları",
+                detay: "Moche uygarlığının kraliyet mezarlarının bulunduğu arkeolojik alan. Altın, gümüş ve değerli taşlardan yapılmış eserler bulunmuştur."
+            },
+            { 
+                ad: "Kuelap", 
+                konum: [-6.4181, -77.9236], 
+                ulke: "peru", 
+                kita: "guney-amerika", 
+                donem: "antik", 
+                aciklama: "Chachapoya kalesi",
+                detay: "Chachapoya uygarlığına ait dağ kalesi. 3.000 metre yükseklikte kurulmuş ve 400 dairesel yapı içerir."
+            },
+            { 
+                ad: "Caral", 
+                konum: [-10.8922, -77.5236], 
+                ulke: "peru", 
+                kita: "guney-amerika", 
+                donem: "prehistorik", 
+                aciklama: "Amerika'nın en eski şehri",
+                detay: "Amerika kıtasının bilinen en eski şehri. MÖ 2600-2000 yıllarına tarihlenir. Piramitleri, meydanları ve konut alanları vardır."
+            },
+            { 
+                ad: "Chavin de Huantar", 
+                konum: [-9.5925, -77.1781], 
+                ulke: "peru", 
+                kita: "guney-amerika", 
+                donem: "antik", 
+                aciklama: "Chavin kültür merkezi",
+                detay: "Chavin kültürünün ana dini merkezi. Yeraltı galerileri, Lanzon monoliti ve karmaşık su sistemleri ile ünlüdür."
+            },
+            { 
+                ad: "Lima", 
+                konum: [-12.0464, -77.0428], 
+                ulke: "peru", 
+                kita: "guney-amerika", 
+                donem: "modern", 
+                aciklama: "Tarihi şehir merkezi",
+                detay: "Peru'nun başkenti. Kolonyal mimarisi, Plaza de Armas, San Francisco Manastırı ve Larco Müzesi ile ünlüdür."
+            },
+            { 
+                ad: "Arequipa", 
+                konum: [-16.3989, -71.5350], 
+                ulke: "peru", 
+                kita: "guney-amerika", 
+                donem: "modern", 
+                aciklama: "Tarihi şehir",
+                detay: "Beyaz Şehir olarak bilinir. Sillar volkanik taşından yapılmış kolonyal binaları, Santa Catalina Manastırı ve Colca Kanyonu yakınlığı ile ünlüdür."
+            },
+            { 
+                ad: "Puno", 
+                konum: [-15.8433, -70.0236], 
+                ulke: "peru", 
+                kita: "guney-amerika", 
+                donem: "modern", 
+                aciklama: "Titicaca Gölü",
+                detay: "Titicaca Gölü kıyısındaki şehir. Yüzen Uros adaları, Taquile ve Amantani adalarına erişim sağlar."
+            },
+            { 
+                ad: "Iquitos", 
+                konum: [-3.7481, -73.2472], 
+                ulke: "peru", 
+                kita: "guney-amerika", 
+                donem: "modern", 
+                aciklama: "Amazon girişi",
+                detay: "Amazon yağmur ormanlarına açılan kapı. Nehir gezileri, yaban hayatı ve yerli kabile kültürleri ile ünlüdür."
+            },
+            { 
+                ad: "Trujillo", 
+                konum: [-8.1119, -79.0289], 
+                ulke: "peru", 
+                kita: "guney-amerika", 
+                donem: "modern", 
+                aciklama: "Tarihi şehir",
+                detay: "Kuzey sahilindeki kolonyal şehir. Chan Chan, Huaca del Sol ve Huaca de la Luna gibi önemli arkeolojik alanlara yakındır."
+            },
+            { 
+                ad: "Cajamarca", 
+                konum: [-7.1644, -78.5106], 
+                ulke: "peru", 
+                kita: "guney-amerika", 
+                donem: "modern", 
+                aciklama: "İnka İmparatorluğu'nun sonu",
+                detay: "İnka İmparatoru Atahualpa'nın İspanyollar tarafından yakalandığı ve İnka İmparatorluğu'nun sonunun geldiği şehir."
+            },
+
+            // DİĞER ÜLKELER
+            { 
+                ad: "Stonehenge", 
+                konum: [51.1789, -1.8262], 
+                ulke: "i̇ngi̇ltere", 
+                kita: "avrupa", 
+                donem: "prehistorik", 
+                aciklama: "Neolitik dönemden kalma taş çember",
+                detay: "MÖ 3000-2000 yılları arasında inşa edilmiş Neolitik ve Bronz Çağı anıtı. Dev taş blokların dairesel düzeni ile ünlüdür."
+            },
+            { 
+                ad: "Petra", 
+                konum: [30.3286, 35.4419], 
+                ulke: "ürdün", 
+                kita: "asya", 
+                donem: "antik", 
+                aciklama: "Kaya içine oyulmuş antik kent",
+                detay: "Nabatean Krallığı'nın başkenti ve kumtaşı kayalıklara oyulmuş antik kent. El-Hazne (Hazine), manastırlar, tiyatro ve su kanalları ile ünlüdür."
+            },
+            { 
+                ad: "Angkor Wat", 
+                konum: [13.4125, 103.8670], 
+                ulke: "kamboçya", 
+                kita: "asya", 
+                donem: "orta-cag", 
+                aciklama: "Kmer İmparatorluğu'nun tapınak şehri",
+                detay: "12. yüzyılda Kmer Kralı II. Suryavarman tarafından inşa edilen devasa tapınak kompleksi. Dünyanın en büyük dini anıtı olarak kabul edilir."
+            }
+        ];
+
+        // POTANSİYEL KAZI ALANLARI - Uydu haritası için
+        const potansiyelKaziAlanlari = [
+            { 
+                ad: "Kapadokya - Yeraltı Yerleşimi", 
+                konum: [38.6428, 34.8287], 
+                potansiyel: "yuksek", 
+                aciklama: "Termal anomali ve toprak nem analizi ile tespit edilen yeraltı yerleşimi", 
+                dogruluk: 87,
+                googleMaps: "https://www.google.com/maps?q=38.6428,34.8287" 
+            },
+            { 
+                ad: "Sahara - Kayıp Timbuktu", 
+                konum: [16.7666, -3.0026], 
+                potansiyel: "yuksek", 
+                aciklama: "Kum altı radar taraması ile tespit edilen antik yerleşim", 
+                dogruluk: 85,
+                googleMaps: "https://www.google.com/maps?q=16.7666,-3.0026" 
+            },
+            { 
+                ad: "Amazon - Kayıp Şehir", 
+                konum: [-3.4653, -62.2159], 
+                potansiyel: "orta", 
+                aciklama: "LIDAR ve bitki örtüsü analizi ile tespit edilen antik kent", 
+                dogruluk: 72,
+                googleMaps: "https://www.google.com/maps?q=-3.4653,-62.2159" 
+            },
+            { 
+                ad: "Gobi Çölü - Moğol İmparatorluğu", 
+                konum: [43.5000, 104.3000], 
+                potansiyel: "yuksek", 
+                aciklama: "Manyetik anomali taraması ile tespit edilen antik yerleşim", 
+                dogruluk: 88,
+                googleMaps: "https://www.google.com/maps?q=43.5000,104.3000" 
+            },
+            { 
+                ad: "Stonehenge Çevresi", 
+                konum: [51.2000, -1.8000], 
+                potansiyel: "orta", 
+                aciklama: "Yeraltı radarı ile tespit edilen Neolitik yerleşim", 
+                dogruluk: 79,
+                googleMaps: "https://www.google.com/maps?q=51.2000,-1.8000" 
+            },
+            { 
+                ad: "Mısır Çölü - Kayıp Vaha", 
+                konum: [25.0000, 33.0000], 
+                potansiyel: "yuksek", 
+                aciklama: "Termal ve spektral analiz ile tespit edilen antik vaha", 
+                dogruluk: 91,
+                googleMaps: "https://www.google.com/maps?q=25.0000,33.0000" 
+            },
+            { 
+                ad: "Himalayalar - Budist Manastırı", 
+                konum: [28.0000, 85.0000], 
+                potansiyel: "orta", 
+                aciklama: "Yüksek çözünürlüklü uydu görüntüsü ile tespit edilen manastır", 
+                dogruluk: 75,
+                googleMaps: "https://www.google.com/maps?q=28.0000,85.0000" 
+            },
+            { 
+                ad: "Easter Adası - Yeni Moai", 
+                konum: [-27.1000, -109.3500], 
+                potansiyel: "dusuk", 
+                aciklama: "Yüzey analizi ve erozyon paternleri ile tespit edilen heykeller", 
+                dogruluk: 63,
+                googleMaps: "https://www.google.com/maps?q=-27.1000,-109.3500" 
+            }
+        ];
+
+        // SAYFA YUKLENDIGINDE CALISACAK KODLAR
+        document.addEventListener('DOMContentLoaded', function() {
+            let dunyaMarkers = [];
+            let uyduMarkers = [];
+
+            // DÜNYA HARITASI OLUSTURMA
+            var dunyaHarita = L.map('dunyaHarita').setView([20, 0], 2);
+            
+            // Temel harita katmanı
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }).addTo(dunyaHarita);
+
+            // Arkeolojik alanları dünya haritasına ekle
+            function dunyaHaritayaAlanlariEkle(alanlar) {
+                // Önceki işaretleyicileri temizle
+                dunyaMarkers.forEach(marker => dunyaHarita.removeLayer(marker));
+                dunyaMarkers = [];
+
+                alanlar.forEach(alan => {
+                    var marker = L.marker(alan.konum).addTo(dunyaHarita);
+                    dunyaMarkers.push(marker);
+                    
+                    var popupContent = `
+                        <div class="detayli-popup">
+                            <h3>${alan.ad}</h3>
+                            <p class="alan-detay"><strong>Kısa Açıklama:</strong> ${alan.aciklama}</p>
+                            <p class="alan-detay"><strong>Detaylı Bilgi:</strong> ${alan.detay}</p>
+                            <div class="alan-bilgi">
+                                <span><i class="fas fa-globe"></i> ${alan.ulke}</span>
+                                <span><i class="fas fa-clock"></i> ${alan.donem}</span>
+                                <span><i class="fas fa-mountain"></i> ${alan.kita}</span>
+                            </div>
+                        </div>
+                    `;
+                    
+                    marker.bindPopup(popupContent);
+                });
+
+                // Tüm işaretleyicileri içeren bir grup oluştur
+                if (dunyaMarkers.length > 0) {
+                    const group = new L.featureGroup(dunyaMarkers);
+                    dunyaHarita.fitBounds(group.getBounds().pad(0.1));
+                }
+            }
+
+            // İlk yüklemede tüm alanları ekle
+            dunyaHaritayaAlanlariEkle(arkeolojikAlanlar);
+
+            // UYDU HARITASI OLUSTURMA
+            var uyduHarita = L.map('uyduHarita').setView([20, 0], 2);
+            
+            // Harita katmanları
+            const haritaKatmanlari = {
+                normal: L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '&copy; OpenStreetMap contributors'
+                }),
+                uydu: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                    attribution: 'Tiles &copy; Esri'
+                }),
+                terrain: L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+                    attribution: 'Map data: &copy; OpenStreetMap contributors'
+                })
+            };
+            
+            // Başlangıçta normal harita görüntüsünü ekle
+            haritaKatmanlari.normal.addTo(uyduHarita);
+
+
+            // İZMİR KAZILARI HARİTASI
+            const izmirAlanlar = [
+                {
+                    ad: "Yeşilova Höyüğü",
+                    konum: [38.4609, 27.1556],
+                    ilce: "Bornova",
+                    donem: "Neolitik → Roma",
+                    aciklama: "İzmir’in bilinen en eski yerleşim alanı (Kazılar 2005’ten beri sürüyor).",
+                    maps: "https://www.google.com/maps/search/?api=1&query=Ye%C5%9Filova%20H%C3%B6y%C3%BC%C4%9F%C3%BC%20Bornova"
+                },
+                {
+                    ad: "İzmir (Smyrna) Agorası",
+                    konum: [38.4190, 27.1426],
+                    ilce: "Konak",
+                    donem: "Roma Dönemi",
+                    aciklama: "Smyrna’nın kamu yapıları ve agora alanı.",
+                    maps: "https://www.google.com/maps/search/?api=1&query=Smyrna%20Agora%20%C4%B0zmir"
+                },
+                {
+                    ad: "Bayraklı Höyüğü (Eski Smyrna)",
+                    konum: [38.4616, 27.1715],
+                    ilce: "Bayraklı",
+                    donem: "Arkaik → Klasik",
+                    aciklama: "Smyrna’nın erken dönem yerleşimi; sur ve konut kalıntıları.",
+                    maps: "https://www.google.com/maps/search/?api=1&query=Bayrakl%C4%B1%20H%C3%B6y%C3%BC%C4%9F%C3%BC%20Eski%20Smyrna"
+                },
+                {
+                    ad: "Erythrai (Ildırı)",
+                    konum: [38.3655, 26.4639],
+                    ilce: "Çeşme",
+                    donem: "Antik",
+                    aciklama: "İyon kentlerinden biri; tiyatro ve akropol kalıntıları.",
+                    maps: "https://www.google.com/maps/search/?api=1&query=Erythrai%20Ild%C4%B1r%C4%B1"
+                },
+                {
+                    ad: "Klaros Kutsal Alanı",
+                    konum: [38.0460, 27.0032],
+                    ilce: "Menderes",
+                    donem: "Antik",
+                    aciklama: "Apollon Klarios kutsal alanı ve kehanet merkezi.",
+                    maps: "https://www.google.com/maps/search/?api=1&query=Klaros%20Menderes"
+                }
+            ];
+
+            function izmirHaritayiBaslat() {
+                const haritaDiv = document.getElementById('izmirHarita');
+                const listeUl = document.getElementById('izmirAlanListesi');
+                if (!haritaDiv || !listeUl) return;
+
+                const izmirHarita = L.map('izmirHarita').setView([38.4189, 27.1287], 10);
+
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '&copy; OpenStreetMap contributors'
+                }).addTo(izmirHarita);
+
+                const markers = [];
+                izmirAlanlar.forEach((alan, idx) => {
+                    const popupHtml = `
+                        <div class="detayli-popup">
+                            <h3>${alan.ad}</h3>
+                            <div class="alan-detay"><strong>İlçe:</strong> ${alan.ilce}<br/><strong>Dönem:</strong> ${alan.donem}</div>
+                            <div class="alan-detay">${alan.aciklama}</div>
+                            <a class="google-maps-btn" href="${alan.maps}" target="_blank" rel="noopener noreferrer">
+                                <i class="fas fa-map"></i> Google Maps
+                            </a>
+                        </div>
+                    `;
+                    const m = L.marker(alan.konum).addTo(izmirHarita).bindPopup(popupHtml);
+                    markers.push(m);
+
+                    // Listeye ekle
+                    const li = document.createElement('li');
+                    li.innerHTML = `
+                        <strong style="color:#8B4513; cursor:pointer;">${alan.ad}</strong>
+                        <span class="etiket"><i class="fas fa-location-dot"></i> ${alan.ilce} • <i class="fas fa-hourglass-half"></i> ${alan.donem}</span>
+                        <span class="etiket" style="color:#666;">${alan.aciklama}</span>
+                    `;
+                    li.querySelector('strong').addEventListener('click', () => {
+                        izmirHarita.setView(alan.konum, 14, { animate: true });
+                        m.openPopup();
+                    });
+                    listeUl.appendChild(li);
+                });
+
+                // Hepsini görecek şekilde yakınlaştır
+                if (markers.length > 0) {
+                    const group = new L.featureGroup(markers);
+                    izmirHarita.fitBounds(group.getBounds().pad(0.15));
+                }
+            }
+
+            // İzmir haritasını başlat
+            izmirHaritayiBaslat();
+
+
+            // Potansiyel kazı alanlarını uydu haritasına ekle
+            function uyduHaritayaPotansiyelAlanlariEkle() {
+                // Önceki işaretleyicileri temizle
+                uyduMarkers.forEach(marker => uyduHarita.removeLayer(marker));
+                uyduMarkers = [];
+
+                potansiyelKaziAlanlari.forEach(alan => {
+                    var iconColor = alan.potansiyel === "yuksek" ? "#dc3545" : 
+                                   alan.potansiyel === "orta" ? "#fd7e14" : "#20c997";
+                    
+                    var icon = L.divIcon({
+                        className: 'custom-div-icon',
+                        html: `<div style="background-color: ${iconColor}; width: 20px; height: 20px; border-radius: 50%; border: 3px solid white; box-shadow: 0 0 5px rgba(0,0,0,0.5);"></div>`,
+                        iconSize: [20, 20],
+                        iconAnchor: [10, 10]
+                    });
+                    
+                    var marker = L.marker(alan.konum, {icon: icon}).addTo(uyduHarita);
+                    uyduMarkers.push(marker);
+                    
+                    var popupContent = `
+                        <div class="detayli-popup">
+                            <h3>${alan.ad}</h3>
+                            <p class="alan-detay"><strong>Tespit Yöntemi:</strong> ${alan.aciklama}</p>
+                            <div class="alan-bilgi" style="margin-bottom: 10px;">
+                                <span>Doğruluk: <a href="${alan.googleMaps}" target="_blank" style="color: #007bff; text-decoration: none; cursor: pointer; font-weight: bold;">%${alan.dogruluk}</a></span>
+                                <span>Potansiyel: ${alan.potansiyel === 'yuksek' ? 'Yüksek' : alan.potansiyel === 'orta' ? 'Orta' : 'Düşük'}</span>
+                            </div>
+                            <div style="text-align: center;">
+                                <a href="${alan.googleMaps}" target="_blank" class="google-maps-btn">
+                                    <i class="fas fa-map-marker-alt"></i> Google Maps'te Aç
+                                </a>
+                            </div>
+                        </div>
+                    `;
+                    
+                    marker.bindPopup(popupContent);
+                });
+
+                // Tüm işaretleyicileri içeren bir grup oluştur
+                if (uyduMarkers.length > 0) {
+                    const group = new L.featureGroup(uyduMarkers);
+                    uyduHarita.fitBounds(group.getBounds().pad(0.1));
+                }
+            }
+
+            // İlk yüklemede potansiyel alanları ekle
+            uyduHaritayaPotansiyelAlanlariEkle();
+
+            // Ülke kartlarına tıklama olayı (sayfa içi bağlantı + filtre)
+            document.querySelectorAll('.ulke-kart').forEach(kart => {
+                kart.addEventListener('click', function() {
+                    const ulke = this.getAttribute('data-ulke');
+
+                    // 1) Filtrele
+                    if (ulke === 'hepsi') {
+                        dunyaHaritayaAlanlariEkle(arkeolojikAlanlar);
+                        aramaSonuclariniGoster(arkeolojikAlanlar);
+                    } else {
+                        const ulkeAlanlari = arkeolojikAlanlar.filter(alan => alan.ulke === ulke);
+                        if (ulkeAlanlari.length > 0) {
+                            dunyaHaritayaAlanlariEkle(ulkeAlanlari);
+                            aramaSonuclariniGoster(ulkeAlanlari);
+                        }
+                    }
+
+                    // 2) Yukarıdaki ilgili bölüme yumuşak kaydır (sayfa içi bağlantı)
+                    const hedefBolum = document.getElementById('dunya-haritasi');
+                    if (hedefBolum) {
+                        hedefBolum.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+                        // Kısa süreli vurgu
+                        hedefBolum.classList.add('flash-highlight');
+                        setTimeout(() => hedefBolum.classList.remove('flash-highlight'), 1200);
+                    }
+
+                    // URL hash güncelle (kopyalanabilir link)
+                    if (history && history.replaceState) {
+                        history.replaceState(null, '', '#dunya-haritasi');
+                    } else {
+                        location.hash = '#dunya-haritasi';
+                    }
+                });
+            });
+
+            // Görüntü tipi değiştirme butonları
+            document.querySelectorAll('.goruntu-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    // Tüm butonlardan active sınıfını kaldır
+                    document.querySelectorAll('.goruntu-btn').forEach(btn => {
+                        btn.classList.remove('active');
+                    });
+                    
+                    // Tıklanan butona active sınıfını ekle
+                    this.classList.add('active');
+                    
+                    const tip = this.getAttribute('data-tipi');
+                    
+                    // Mevcut katmanları kaldır
+                    Object.values(haritaKatmanlari).forEach(katman => {
+                        uyduHarita.removeLayer(katman);
+                    });
+                    
+                    // Seçilen katmanı ekle
+                    if (haritaKatmanlari[tip]) {
+                        haritaKatmanlari[tip].addTo(uyduHarita);
+                    }
+                });
+            });
+
+            // HARITA ARAMA FONKSIYONU
+            document.getElementById('arama-butonu').addEventListener('click', haritaAra);
+            
+            // Enter tuşu ile arama
+            document.getElementById('alan-ara').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    haritaAra();
+                }
+            });
+
+            function haritaAra() {
+                const aramaMetni = document.getElementById('alan-ara').value.toLowerCase();
+                const kitaFiltre = document.getElementById('kita-filtre').value;
+                const donemFiltre = document.getElementById('donem-filtre').value;
+                
+                // Filtreleme işlemi
+                const filtrelenmisAlanlar = arkeolojikAlanlar.filter(alan => {
+                    const isimEslesiyor = aramaMetni === '' || alan.ad.toLowerCase().includes(aramaMetni);
+                    const kitaEslesiyor = kitaFiltre === 'hepsi' || alan.kita === kitaFiltre;
+                    const donemEslesiyor = donemFiltre === 'hepsi' || alan.donem === donemFiltre;
+                    
+                    return isimEslesiyor && kitaEslesiyor && donemEslesiyor;
+                });
+                
+                // Haritayı güncelle
+                dunyaHaritayaAlanlariEkle(filtrelenmisAlanlar);
+                
+                // Arama sonuçlarını göster
+                aramaSonuclariniGoster(filtrelenmisAlanlar);
+            }
+            
+            function aramaSonuclariniGoster(alanlar) {
+                const sonucListesi = document.getElementById('sonuc-listesi');
+                const aramaSonuclari = document.getElementById('arama-sonuclari');
+                
+                if (alanlar.length === 0) {
+                    sonucListesi.innerHTML = '<p>Aramanızla eşleşen arkeolojik alan bulunamadı.</p>';
+                    aramaSonuclari.style.display = 'block';
+                    return;
+                }
+                
+                let sonucHTML = '<ul>';
+                alanlar.forEach(alan => {
+                    sonucHTML += `
+                        <li style="margin-bottom: 15px; padding: 15px; border-bottom: 1px solid #eee; background: white; border-radius: 4px;">
+                            <strong style="color: #8B4513; font-size: 1.1em;">${alan.ad}</strong>
+                            <p style="margin: 5px 0; color: #555;">${alan.aciklama}</p>
+                            <p style="margin: 5px 0; font-size: 0.9em; color: #777;">${alan.detay.substring(0, 150)}...</p>
+                            <div style="display: flex; justify-content: space-between; font-size: 0.8em; color: #666; margin-top: 10px;">
+                                <span><i class="fas fa-globe"></i> Ülke: ${alan.ulke}</span>
+                                <span><i class="fas fa-mountain"></i> Kıta: ${alan.kita}</span>
+                                <span><i class="fas fa-clock"></i> Dönem: ${alan.donem}</span>
+                            </div>
+                        </li>
+                    `;
+                });
+                sonucHTML += '</ul>';
+                
+                sonucListesi.innerHTML = sonucHTML;
+                aramaSonuclari.style.display = 'block';
+            }
+
+            // Haritaların tam yüklendiğinden emin ol
+            setTimeout(function() {
+                dunyaHarita.invalidateSize();
+                uyduHarita.invalidateSize();
+            }, 100);
+        });
+    </script>
+
+</body>
+</html>
